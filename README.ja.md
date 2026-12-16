@@ -1,6 +1,6 @@
 # 一般化 Gog–Magog 台形の二重精密等数性
 
-[English](README.md) · [ダイジェスト](docs/digest-ja.md) · [詳細証明](docs/gog-magog-proof-ja.pdf)
+[English](README_by_ChatGPT.md) · [ダイジェスト](docs/digest-ja.md) · [詳細証明](docs/gog-magog-proof-ja.pdf)
 
 Krattenthaler の一般化 Gog–Magog 予想（二つの境界統計を含む）について、我々が得た定数項・反復留数と反射による証明、およびその Lean 4 形式証明を収録する。
 

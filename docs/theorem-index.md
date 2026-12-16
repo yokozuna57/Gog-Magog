@@ -1,6 +1,6 @@
 # Theorem index / 定理対応表
 
-[English README](../README.md) · [日本語 README](../README.ja.md)
+[English README](../README_by_ChatGPT.md) · [日本語 README](../README.ja.md)
 
 The IDs follow the existing mathematical exposition. The Lean column reproduces the original correspondence (not necessarily a one-to-one logical equivalence of statements). A dash denotes no specific declaration in the original index. / 定理番号・依存先・Lean 対応は既存の原稿に従う。Lean の対応は必ずしも主張の一対一対応を意味しない。空欄は既存の対応表に特定の宣言がないもの。
 
