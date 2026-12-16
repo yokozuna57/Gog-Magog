@@ -1,0 +1,55 @@
+一般化 Gog–Magog 台形の二重精密化　形式証明の検証記録
+
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
+mathlib v4.19.0, lake-manifest.json の固定リビジョン c44e0c8ee63ca166450922a373c7409c5d26b00b
+
+空のプロジェクトビルド先から Lake の既定ターゲットを構築した。
+依存パッケージはローカルの Lean 4.19.0 用 mathlib キャッシュを用いた。
+このプロジェクトの過去の .olean は読み込んでいない。
+実行した Lake コマンドの --packages は、同梱のマニフェストに対応する外部パッケージをローカルに割り当てる。
+通常の導入時のコマンドは README.md に記載した。
+
+$ lake --packages=<local-dependencies.json> build
+✔ [2470/2473] Built GogMagog.TW10FirstPartner
+✔ [2471/2473] Built GogMagog.Krattenthaler
+✔ [2472/2473] Built GogMagog
+Build completed successfully.
+
+$ lake --packages=<local-dependencies.json> env lean Audit.lean
+'GogMagog.krattenthaler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GogMagog.gog_magog_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 286 source modules. All 1793 explicitly declared theorems and lemmas occur in the project dependency closure of the two public results.
+
+公開入口の再検査。下の内容を Reader.lean として保存し、プロジェクト外の利用者と同じ書き方で二つの公開定理を適用した。
+
+import GogMagog
+
+example (m n k s t : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) :
+    Nat.card (GogMagog.PhysicalCard.Fibre .gog m (k-1) (n-k) s t) =
+    Nat.card (GogMagog.PhysicalCard.Fibre .magog m (k-1) (n-k) s t) :=
+  GogMagog.gog_magog_card m n k s t hk hn
+
+example (m n k : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) :
+    GogMagog.series .gog m (k-1) (n-k) = GogMagog.series .magog m (k-1) (n-k) :=
+  GogMagog.krattenthaler m n k hk hn
+
+#print axioms GogMagog.gog_magog_card
+#print axioms GogMagog.krattenthaler
+
+$ lake --packages=<local-dependencies.json> env lean --trust=0 Reader.lean
+'GogMagog.gog_magog_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GogMagog.krattenthaler' depends on axioms: [propext, Classical.choice, Quot.sound]
+終了コード 0。
+
+独立した第2の空のビルド先でも、宣言モジュールのインポート順に Lean を直接実行した。
+286個の証明モジュール、公開入口、Audit.lean の計288ファイルが終了コード0。
+監査の三行の出力は上記と一致した。
+
+集計範囲は GogMagog/ 以下の全 .lean ファイル。
+旧版 395 モジュール、明示定理・補題 2,687 宣言。
+新版 286 モジュール、明示定理・補題 1,793 宣言。
+
+検証対象のソース288ファイルと設定3ファイルを相対パスで辞書順に並べ、各ファイルについて
+UTF-8 の相対パス、0バイト、内容、0バイトの順につないだ SHA-256 は
+54e2e713fe7e6f9a6d1c272a05904d6f5cab1b015071a004b05e7ef11992220a

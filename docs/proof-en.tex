@@ -1,0 +1,2711 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathrsfs,mathtools,graphicx,array,booktabs,tabularx,xcolor,enumitem,seqsplit,needspace,multicol}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{navy}{HTML}{173848}\definecolor{teal}{HTML}{14635F}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.35em}
+\setlength{\emergencystretch}{3em}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\T}[1]{\hyperlink{thm-#1}{\textsf{#1}}}
+\newcommand{\head}[1]{\par\smallskip\textbf{#1}\par}
+\newcommand{\Res}{\operatorname{Res}}
+\newsavebox{\eqbox}
+\newcommand{\eqdef}[2]{\begin{equation*}\sbox{\eqbox}{$\displaystyle #2$}\ifdim\wd\eqbox>.87\linewidth\resizebox{.87\linewidth}{!}{\usebox{\eqbox}}\else\usebox{\eqbox}\fi\tag{#1}\end{equation*}}
+\newcommand{\fiteq}[1]{\begin{equation*}\sbox{\eqbox}{$\displaystyle #1$}\ifdim\wd\eqbox>.98\linewidth\resizebox{.98\linewidth}{!}{\usebox{\eqbox}}\else\usebox{\eqbox}\fi\end{equation*}}
+\begin{document}
+{\color{navy}\LARGE\bfseries The doubly refined generalized Gog--Magog identity\par}
+{\large Detailed mathematical proof -- English reading edition\par}
+\smallskip
+English reading edition, December 16, 2026
+\par\medskip
+This document presents the residue and reflection proof developed in the accompanying project, not a transcription of Tri Lai's transfer-matrix proof (arXiv:2612.20879). The goal is to make the earlier development and its Lean formalization available for independent inspection. No priority or novelty claim is made here.
+\par
+The English reading edition follows the existing Japanese formula-centered proof: equation IDs, theorem IDs, and the mathematical derivations are retained. Group numbers G01--G43 follow the original notation registry; theorem statements are restated, and standard algebraic facts are collected at the end. The Japanese PDF is the reference for the earlier complete exposition and its cross-references to Lean. The prose is not an independently kernel-checked transcription; the Lean project, whose source is unchanged, gives the formal verification.
+\par
+Start with T0--W3, then inspect E1/E2 (enumeration), K1 (kernel identity), and R1/R2 (oriented residue centers). All proof blocks are arranged by the original top-down order of the notation groups. Dependencies are clickable.
+\clearpage
+{\small\setlength{\parskip}{0pt}\begin{multicols}{2}\tableofcontents\end{multicols}}
+\clearpage
+
+
+\section*{Common rational-function notation}
+\addcontentsline{toc}{section}{Common rational-function notation}
+Assume $m\ge0$, $2\le k\le n$, $h=n-k$, $\ell=m+k$, $e=\binom{k}{2}$. Take $P,Q,z_1,\ldots,z_k$ independent. Let
+\eqdef{G05.1}{\mathscr F_k\coloneqq\mathbb Q(P,Q,z_1,\ldots,z_k)}
+\eqdef{G05.2}{\bar z\coloneqq1-z,\quad v(z)\coloneqq z(1-z),\quad v_i\coloneqq v(z_i),\quad \Lambda\coloneqq\prod_{i=1}^k v_i^{-1},\quad \Delta(z)\coloneqq\prod_{1\le i<j\le k}(z_j-z_i)}
+\eqdef{G05.3}{\begin{aligned}D(x,y)&\coloneqq1-x+xy,&E(x,y)&\coloneqq1-xy,\\S(x,y)&\coloneqq x+y-xy,&C(x,y)&\coloneqq E(x,y)S(x,y).\end{aligned}}
+Use $E_{ij}=E(z_i,z_j)$, $D_{ij}=D(z_i,z_j)$, and similarly for other two-body factors. Products over one index run from $1$ to $k$, and pair products over $i<j$. For $J\subseteq[k]$, let $R_J$ reflect $z_j\mapsto1-z_j$ for each $j\in J$, fixing all other variables and marks. Define reflection alternation and permutation antisymmetrization:
+\eqdef{G05.4}{\begin{aligned}\operatorname{Alt}f\coloneqq\mathcal Rf&\coloneqq\sum_{J\subseteq\{1,\ldots,k\}}(-1)^{|J|}R_Jf,\\
+\operatorname{ASym}f&\coloneqq\sum_{\pi\in\mathfrak S_k}\operatorname{sgn}(\pi)f(z_{\pi(1)},\ldots,z_{\pi(k)})
+\end{aligned}}
+With new independent indeterminates $\eta,\delta$, substitute $P=1+\eta,Q=1+\delta$, then extract the coefficients in the specified order:
+\eqdef{G05.5}{J_{ab}f\coloneqq[\delta^b]\bigl([\eta^a]f(1+\eta,1+\delta,z)\bigr)}
+For $\varepsilon\in\{0,1\}^k$ let $\operatorname{Res}_\varepsilon$ take residues successively in order $z_1,\ldots,z_k$ at $z_i=\varepsilon_i$ (the untreated variables form the coefficient field). Write $0$ for the all-zero list. Define
+\eqdef{G05.6}{\rho_{ab}(f)\coloneqq\operatorname{Res}_0(J_{ab}f)}
+The oriented residue at centers $\mathbf1_J$ is $(-1)^{|J|}\operatorname{Res}_{\mathbf1_J}J_{ab}f$. Define the common factor, kernels, and boundary Pfaffian:
+\eqdef{G05.7}{\begin{aligned}
+b_U(v)&\coloneqq1-U+U^2v,\\
+Z_\ell&\coloneqq\mathcal R\!\left[\Delta(z)\prod_i z_i^{2-\ell}(1-Pz_i)(1-Qz_i)\right],\\
+I&\coloneqq\Lambda^{n-1}Z_\ell\big/\prod_i b_Q(v_i).
+\end{aligned}}
+\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+\eqdef{G05.10}{H_G\coloneqq F_PK_G,\quad H_M\coloneqq K_M,\quad W_G\coloneqq IH_G,\quad W_M\coloneqq IH_M}
+For odd width append $*$ at the end of the Pfaffian matrix, making its size even. See G38. Denote the densities by $W_G,W_M$; these are rational functions, not real probability densities. For strict rows use $\mathcal C(p)$ for the set of triangular completions, $U(p)=|\mathcal C(p)|$, $U(\varnothing)=1$. Write $\operatorname{CT}=[z^0]$, and $[\mathcal P]$ for an indicator.
+
+\section{G01 -- Trapezoids and the main theorem}
+
+
+
+Let $\mathbb N\coloneqq\{0,1,2,\ldots\}$. The shape parameters $m,n,k\in\mathbb N$ satisfy $m\ge0$ and $1\le k\le n$; define
+\eqdef{G01.1}{h\coloneqq n-k,\qquad \ell\coloneqq m+k,\qquad e\coloneqq k(k-1)/2}
+Take $P,Q$ to be independent indeterminates.
+
+\head{Definitions of trapezoids}
+A Gog trapezoid is an array with $\min(k,n+1-i)$ positive integers $a_{ij}\in\mathbb Z_{>0}$ in row $i=1,\ldots,n$, counted from the top, satisfying
+\eqdef{G01.2}{a_{ij}<a_{i,j+1},\qquad a_{ij}\le a_{i+1,j},\qquad a_{i+1,j}\le a_{i,j+1},\qquad a_{ik}\le m+i+k-1.}
+Each comparison is required when its cells exist. Rows are left aligned and $j$ counts from the left. A Magog trapezoid has $n+1-i$ positive integers $b_{ij}$ in row $i=1,\ldots,k$, satisfying
+\eqdef{G01.3}{b_{ij}\le b_{i,j+1},\qquad b_{i+1,j}\le b_{ij},\qquad b_{1j}\le m+j.}
+Weak increase includes equality. Denote these two sets by $\mathcal G_{m,n,k}$ and $\mathcal M_{m,n,k}$ respectively.
+
+For Gog take $A=(a_{ij})\in\mathcal G_{m,n,k}$, and for Magog $A=(b_{ij})\in\mathcal M_{m,n,k}$. Define the two nonnegative statistics; $\#\{\cdots\}$ denotes cardinality.
+\eqdef{G01.4}{\begin{aligned}
+s_G(A)&\coloneqq\#\{i\in\{1,\ldots,n\}:a_{i1}=1\},\\
+t_G(A)&\coloneqq\#\{i\in\{1,\ldots,h+1\}:a_{ik}=m+i+k-1\},\\
+s_M(A)&\coloneqq\#\{j\in\{1,\ldots,n\}:b_{1j}=m+j\},\\
+t_M(A)&\coloneqq\#\{j\in\{1,\ldots,h+1\}:b_{kj}=1\}.
+\end{aligned}}
+Abbreviate the statistics as $s,t$. The long boundary is the left column of Gog or top row of Magog; the short boundary is column $k$ of Gog or bottom row of Magog. Call a qualifying boundary cell a mark.
+
+Define the enumerators in $\mathbb Z[P,Q]$ by
+\eqdef{G01.5}{G_{m,n,k}(P,Q)\coloneqq\sum_{A\in\mathcal G_{m,n,k}}P^{s_G(A)}Q^{t_G(A)},\qquad M_{m,n,k}(P,Q)\coloneqq\sum_{A\in\mathcal M_{m,n,k}}P^{s_M(A)}Q^{t_M(A)}}
+For fixed shape write $G,M$. See G41 for polynomial coefficients.
+
+\head{Example}
+The two arrays for $m=2,n=5,k=3$ both contribute $P^2Q$ once.
+\fiteq{\begin{array}{c@{\qquad\quad}c}\text{Gog}&\text{Magog}\\
+\begin{array}{rrr}1&3&5\\1&4&5\\3&5&6\\4&6&\\5&&\end{array}&
+\begin{array}{rrrrr}3&3&5&5&6\\2&2&4&5&\\1&2&3&&\end{array}\end{array}}
+On the left there are two $1$s at the left boundary; only the top cell in column three reaches its cap among $5,6,7$. On the right the top row attains two of the bounds $3,4,5,6,7$ and the bottom contains one $1$.
+
+Both sets are finite. Column $k$ of Gog is bounded by $m+n$. Moving diagonally up and right does not decrease values and reaches column $k$ or the top row; then move right to column $k$. For Magog go up the same column to its bound $m+j\le m+n$. All entries therefore belong to $1,\ldots,m+n$.
+
+
+\needspace{5\baselineskip}\subsection*{T0 -- Doubly refined generalized Gog--Magog equality}\hypertarget{thm-T0}{}
+\textbf{Statement.} For every $m\ge0$ and $1\le k\le n$, $G_{m,n,k}(P,Q)=M_{m,n,k}(P,Q)$. In particular the fibers of both statistics have equal cardinality for every $s,t\ge0$.
+
+
+{\small\textit{Uses: }\T{W1}, \T{W2}, \T{W3}}\par
+
+\textbf{Proof.} For $k=1$, the same sequences satisfy $(s_G,t_G)=(t_M,s_M)$, and the involution W1 exchanges the two statistics. Hence $G_{m,n,1}=M_{m,n,1}$.
+For $k\ge2$ put $h=n-k$. By the binomial theorem,
+\fiteq{
+ A_m^F(a,b)=[\eta^a\delta^b]F_m(1+\eta,1+\delta)
+ \quad(F=G,M).
+}
+W2 gives $A_m^G(a,b)=A_m^M(a,b)$ $(m,a\ge0,\ 0\le b\le h)$.
+Applying W3 yields $G_m(P,Q)-M_m(P,Q)=0$.
+Consequently, for arbitrary $s,t\ge0$,
+\fiteq{
+ \#\{A\in\mathcal G_{m,n,k}:(s_G(A),t_G(A))=(s,t)\}
+ =[P^sQ^t]G_m=[P^sQ^t]M_m
+ =\#\{B\in\mathcal M_{m,n,k}:(s_M(B),t_M(B))=(s,t)\}.
+}\hfill$\square$
+
+
+\section{G02 -- Marked moments and recovery}
+
+
+Assume $m\ge0,\ 1\le k\le n,\ h=n-k$ and $F\in\{G,M\}$; fix $n,k$ and abbreviate $F_m=F_{m,n,k}$.
+\eqdef{G02.1}{A_m^F(a,b)=\sum_{A\in\mathcal F_m}\binom{s_F(A)}a\binom{t_F(A)}b=[\eta^a\delta^b]F_m(1+\eta,1+\delta).}
+Here $\mathcal F_m$ is the corresponding array set, $a,b\in\mathbb N$, $\binom rb=0$ when $b>r$, and $\eta=P-1$, $\delta=Q-1$.
+
+\needspace{5\baselineskip}\subsection*{W1 -- Exchange of the width-one statistics}\hypertarget{thm-W1}{}
+\textbf{Statement.} For $k=1$, on the sequences $1\le x_1\le\cdots\le x_n$, $x_i\le m+i$, there is an involution exchanging the number of ones and the number of entries attaining their upper bounds.
+
+
+{\small\textit{Uses: }\T{TREE}}\par
+
+\textbf{Proof.} Let $\phi:x\mapsto(T_0,\ldots,T_m)$ be the bijection of TREE. Let $\mu(T)$ be the tree obtained by exchanging the left and right children at every node. Set
+\fiteq{
+ \iota=\phi^{-1}\circ\bigl((T_0,\ldots,T_m)\mapsto
+ (\mu(T_m),\ldots,\mu(T_0))\bigr)\circ\phi.
+}
+Since $\mu^2=\mathrm{id}$, we have $\iota^2=\mathrm{id}$. Writing $L(T),R(T)$ for the lengths of the left and right spines,
+\fiteq{
+ \begin{aligned}
+ (\#\{i:x_i=1\},\#\{i:x_i=m+i\})&=(L(T_0),R(T_m)),\\
+ (\#\{i:\iota(x)_i=1\},\#\{i:\iota(x)_i=m+i\})
+ &=(L(\mu(T_m)),R(\mu(T_0)))=(R(T_m),L(T_0)).
+ \end{aligned}
+}\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{W2 -- Equality of lower marked moments}\hypertarget{thm-W2}{}
+\textbf{Statement.} For $k\ge2$, $a\ge0$ and $0\le b\le h$, $A_m^G(a,b)=A_m^M(a,b)$.
+
+
+{\small\textit{Uses: }\T{E1}, \T{E2}, \T{R1}, \T{R2}, \T{AVG}, \T{K1}, \T{NORM}}\par
+
+\textbf{Proof.} Put $L=\operatorname{Res}_0J_{ab}$ and $c=(-1)^e k!$.
+NORM identifies the original trapezoids and normalized rows with their weights preserved. E1 and E2 give $cA_m^F(a,b)=L(IH_F)$ $(F=G,M)$.
+By R1, R2 and change of variable at a fixed center,
+\fiteq{
+ L(R_J(IH_F))=(-1)^{|J|}\operatorname{Res}_{\mathbf1_J}J_{ab}(IH_F)
+ =L(IH_F)\quad(J\subseteq[k]).
+}
+The factor $I=\Lambda^{n-1}Z_\ell/\prod_i b_Q(v_i)$ satisfies $R_J I=(-1)^{|J|}I$. By AVG and K1,
+\fiteq{
+ \begin{aligned}
+ 2^kc A_m^G(a,b)&=\sum_J L(R_J(IH_G))
+ =L(I\mathcal R H_G)\\
+ &=L(I\mathcal R H_M)=\sum_J L(R_J(IH_M))
+ =2^kc A_m^M(a,b).
+ \end{aligned}
+}
+$c\ne0$. \hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{W3 -- Recovery of the missing highest moment}\hypertarget{thm-W3}{}
+\textbf{Statement.} Fix $n,k$. If the marked moments agree for all $m,a\ge0$ and $0\le b\le h$, the enumerators agree for every $m$.
+
+
+{\small\textit{Uses: }\T{ZERO}, \T{BIN}}\par
+
+\textbf{Proof.} Let $D_m=G_m-M_m$. Since $\deg_Q D_m\le h+1$ and by the hypothesis,
+\fiteq{
+ [\delta^b]D_m(1+\eta,1+\delta)=0
+ \quad(0\le b\le h),
+ \qquad D_m(P,Q)=C_m(P)(Q-1)^{h+1}.
+}
+By ZERO,
+\fiteq{
+ (-1)^{h+1}C_m(P)=D_m(P,0)=
+ \begin{cases}0&m=0,\\D_{m-1}(P,1)=0&m>0,\end{cases}
+}
+The latter uses the hypothesis at $b=0$. Hence $D_m=0$.
+\par Equivalent derivation in the formal proof using BIN: fix $s$ and put $c_t=[P^sQ^t]D_m$.
+From $[\delta^b]D_m(P,1+\delta)=0$ and $D_m(P,0)=0$,
+\fiteq{
+ c_0=0,\qquad\sum_{t=0}^{h+1}\binom tb c_t=0\quad(0\le b\le h).
+}
+BIN gives $c_t=0$ for every $t$, including $h=0$.\hfill$\square$
+
+
+\section{G03 -- Forests, normalization and wall lowering}
+
+
+A binary tree is a leaf or a node with two ordered binary subtrees. The numbers $L(T),R(T)$ count edges along the left and right spines.
+For normalized rows use $w=k-1$ and $\mathcal C=\{(i,j)\in\mathbb N^2:j\le w,i+j<n\}$.
+The array $u:\mathcal C\to\mathbb N$ increases weakly to the right and satisfies
+\eqdef{G03.2}{\begin{aligned}\text{Gog}: &\quad u_{ij}\le u_{i+1,j},\quad u_{i+1,j}\le u_{i,j+1}+1,\quad u_{iw}\le m+i;\\
+\text{Magog}:&\quad u_{i+1,j}\le u_{ij}+1,\quad u_{ij}\le m+i.\end{aligned}}
+$F_m=F_{m,n,k}$ ($F=G,M$). 
+
+\needspace{5\baselineskip}\subsection*{TREE -- Bounded sequences and forests}\hypertarget{thm-TREE}{}
+\textbf{Statement.} The sequences of W1 correspond bijectively to ordered forests of $m+1$ binary trees with $n$ internal vertices, transferring the counts to the first left spine and last right spine.
+
+
+\textbf{Proof.} Set $x_0=1$, and let $D^0$ denote the empty word. Associate to the sequence $x$ the walk starting at height $m$,
+\fiteq{
+ w=D^{x_1-x_0}U D^{x_2-x_1}U\cdots D^{x_n-x_{n-1}}U
+ D^{m+n+1-x_n}
+}
+The height immediately before the $i$th occurrence of $U$ is $m+i-x_i\ge0$. The final height is
+$m+n-((x_n-1)+(m+n+1-x_n))=0$. 
+The inverse is $x_i=1+\#\{D\text{ before }U_i\}$.
+Cut at the successive first down-steps $D$ reaching height $m-j-1$. This gives the unique decomposition
+\fiteq{
+ w=w_0D w_1D\cdots D w_m,
+ \qquad w_j\text{ is a Dyck word},\qquad \sum_j\#U(w_j)=n.
+}
+The Dyck-word/binary-tree correspondence $\tau(\varnothing)=\text{leaf}$ and $\tau(UuDv)=(\tau(u),\tau(v))$ is bijective by first-return decomposition. Put $T_j=\tau(w_j)$.
+\fiteq{
+ \#\{i:x_i=1\}=\#\text{initial consecutive }U=L(T_0),
+ \quad
+ \#\{i:x_i=m+i\}=\#\{U:\text{starting height}=0\}=R(T_m).
+}
+The last equality follows by applying the same count recursively to $v$ after the return in $w_m=UuDv$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{ZERO -- Lowering the wall}\hypertarget{thm-ZERO}{}
+\textbf{Statement.} For $F=G,M$, $F_0(P,0)=0$, and $F_m(P,0)=F_{m-1}(P,1)$ if $m>0$.
+
+
+\textbf{Proof.} Let $\mathcal G_m^{(0)}=\{A\in\mathcal G_{m,n,k}:t_G(A)=0\}$, and define $\mathcal M_m^{(0)}$ analogously.
+For $m\ge1$, the upper-bound condition on the Gog side is
+\fiteq{
+ t_G(A)=0\iff a_{ik}\le m+i+k-2\quad(1\le i\le n-k+1).
+}
+Hence the identity map $\mathcal G_m^{(0)}\to\mathcal G_{m-1,n,k}$ is bijective and preserves $s_G$.
+On the Magog side,
+\fiteq{
+ t_M(B)=0\iff b_{k1}\ge2\iff b_{ij}\ge2\quad(\forall i,j).
+}
+The map $B\mapsto B-\mathbf1$ is a bijection $\mathcal M_m^{(0)}\to\mathcal M_{m-1,n,k}$, and
+$b_{1j}=m+j\iff b_{1j}-1=(m-1)+j$. Thus on both sides $F_m(P,0)=F_{m-1}(P,1)$.
+For $m=0$, Gog's $1\le a_{11}<\cdots<a_{1k}\le k$ gives $a_{1k}=k$ and Magog's $1\le b_{k1}\le b_{11}\le1$ gives $b_{k1}=1$. Thus $t_F\ge1$ and $F_0(P,0)=0$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{NORM -- Weight-preserving normalization}\hypertarget{thm-NORM}{}
+\textbf{Statement.} The normalized arrays correspond to the original arrays by $u_{ij}=a_{i+1,j+1}-j-1$ for Gog and $u_{ij}=m+i+1-b_{j+1,i+1}$ for Magog. The marks are $u_{i0}=0$ and $u_{iw}=m+i$.
+
+
+\textbf{Proof.} For Gog, $a_{i+1,j+1}\ge j+1$, so $u_{ij}=a_{i+1,j+1}-j-1\ge0$.
+Using the inverse formula $a_{i+1,j+1}=u_{ij}+j+1$,
+\fiteq{
+ \begin{aligned}
+ a_{i+1,j+1}<a_{i+1,j+2}&\iff u_{ij}\le u_{i,j+1},\\
+ a_{i+1,j+1}\le a_{i+2,j+1}&\iff u_{ij}\le u_{i+1,j},\\
+ a_{i+2,j+1}\le a_{i+1,j+2}&\iff u_{i+1,j}\le u_{i,j+1}+1,\\
+ a_{i+1,k}\le m+i+k&\iff u_{iw}\le m+i.
+ \end{aligned}
+}
+For Magog, $1\le b_{j+1,i+1}\le m+i+1$ implies $0\le u_{ij}=m+i+1-b_{j+1,i+1}\le m+i$. Substitution of the inverse formula gives
+\fiteq{
+ b_{j+2,i+1}\le b_{j+1,i+1}\iff u_{ij}\le u_{i,j+1},
+ \quad b_{j+1,i+1}\le b_{j+1,i+2}\iff u_{i+1,j}\le u_{ij}+1.
+}
+On both sides $(s_F,t_F)=(\#\{i:u_{i0}=0\},\#\{i:u_{iw}=m+i\})$.
+The array $u$ on $\mathcal C$ and the list of rows $((u_{ij})_{0\le j<\min(k,n-i)})_{0\le i<n}$ recover each other. Histories obtained by choosing each row subject to the neighboring conditions and bounds correspond bijectively to these lists without repetitions.\hfill$\square$
+
+
+\section{G04 -- Algebra of moments}
+
+
+Let $I,H\in\mathbb Q(z_1,\ldots,z_k)$ (adjoining $P,Q$ when needed), and let $L$ be $\mathbb Q$-linear. The operator $R_J$ replaces variables indexed by $j\in J$ with $1-z_j$.
+\eqdef{G04.1}{\mathcal RH=\sum_{J\subseteq[k]}(-1)^{|J|}R_J H.}
+For $c=(c_0,\ldots,c_d)\in\mathbb Z^{d+1}$ define
+\eqdef{G04.2}{M_b(c;d)=\sum_{t=0}^d\binom tb c_t.}
+
+\needspace{5\baselineskip}\subsection*{AVG -- The reflection averaging identity}\hypertarget{thm-AVG}{}
+\textbf{Statement.} Suppose $R_JI=(-1)^{|J|}I$ and the linear functional $L$ satisfies $L(R_J(IH))=L(IH)$ for all $J$. Then $2^kL(IH)=L(I\mathcal RH)$.
+
+
+{\small\textit{Uses: }\T{SIGNR}}\par
+
+\textbf{Proof.} Using linearity and $R_J I=(-1)^{|J|}I$,
+\fiteq{
+ \begin{aligned}
+ 2^kL(IH)&=\sum_{J\subseteq[k]}L(R_J(IH))
+ =L\left(\sum_J(R_J I)(R_J H)\right)\\
+ &=L\left(I\sum_J(-1)^{|J|}R_J H\right)=L(I\mathcal RH).
+ \end{aligned}
+}
+$R_i\mathcal R H=\sum_J(-1)^{|J|}R_{J\triangle\{i\}}H=-\mathcal RH$. 
+In the application $I=\Lambda^{n-1}Z_\ell/\prod_i b_Q(v_i)$, the factors $v_i$ are reflection invariant and $Z_\ell=\mathcal R(\cdots)$, so the hypothesis holds. By SIGNR, invariance of oriented centers is equivalent to $L(R_J(IH))=L(IH)$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{BIN -- Triangular binomial inversion}\hypertarget{thm-BIN}{}
+\textbf{Statement.} If $c_0=0$ and $M_b(c;h+1)=0$ for $0\le b\le h$, then all $c_t=0$.
+
+
+\textbf{Proof.} Set $c'_t=c_{t+1}$ $(0\le t\le h)$. Pascal's identity gives
+\fiteq{
+ M_0(c;h+1)=c_0+M_0(c';h),\qquad
+ M_{b+1}(c;h+1)=M_b(c';h)+M_{b+1}(c';h).
+}
+Hence $M_0(c';h)=0$ and $M_{b+1}(c';h)=-M_b(c';h)=0$ $(0\le b<h)$.
+Using $\binom jj=1$, proceed in the order $j=h,h-1,\ldots,0$:
+\fiteq{
+ 0=M_j(c';h)=c'_j+\sum_{t=j+1}^h\binom tj c'_t=c'_j.
+}\hfill$\square$
+
+
+\section{G05 -- The two residue representations}
+
+
+Let $h=n-k,\ \ell=m+k,\ e=\binom{k}{2}$; $v_i=z_i(1-z_i)$, $\bar z_i=1-z_i$ and $\Lambda=\prod_i v_i^{-1}$. Use reflection difference $\mathcal R=\prod_i(1-R_i)$, and $J_{ab}=[\delta^b][\eta^a]$, $P=1+\eta,Q=1+\delta$.\eqdef{G05.7}{\begin{aligned}
+b_U(v)&\coloneqq1-U+U^2v,\\
+Z_\ell&\coloneqq\mathcal R\!\left[\Delta(z)\prod_i z_i^{2-\ell}(1-Pz_i)(1-Qz_i)\right],\\
+I&\coloneqq\Lambda^{n-1}Z_\ell\big/\prod_i b_Q(v_i).
+\end{aligned}}
+\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{E1 -- Gog residue formula}\hypertarget{thm-E1}{}
+\textbf{Statement.} For $k\ge2$ and $a,b\ge0$, $(-1)^e k!J_{ab}G=\operatorname{Res}_0J_{ab}(IF_PK_G)$.
+
+
+{\small\textit{Uses: }\T{EGROW}, \T{EGEND}, \T{ECAP}, \T{KDET}}\par
+
+\textbf{Proof.} By EGROW and EGEND (with $c(z)=\bar z(1-Qz)$ and $G(z)=\det[g_{j-1}(z_i)]$),
+\fiteq{
+ (-1)^e k!G=\operatorname{Res}_0
+ \frac{\Lambda^h A_\ell G(z)}
+ {\prod_i z_i c(z_i)\prod_{i<j}E_{ij}D_{ij}D_{ji}} .
+}
+Read this residue separately for each coefficient of $\eta,\delta$. By ECAP and the definition of $F_P$,
+\fiteq{
+ A_\ell=\mathcal R\left[\prod_i z_i^{2-\ell}(1-Qz_i)\prod_{i<j}C_{ij}\operatorname{Pf}B\right]
+ =\mathcal R\left[F_P\Delta(z)\prod_i z_i^{2-\ell}(1-Pz_i)(1-Qz_i)\right]=F_P Z_\ell,
+}
+The last equality uses reflection invariance in KDET. For each $i$,
+\fiteq{
+ \frac{v_i^{-h}}{z_i c(z_i)}
+ =\frac{v_i^{-h-1}}{1-Qz_i}
+ =v_i^{-(n-1)}\frac{v_i^{k-2}(1-Q\bar z_i)}{b_Q(v_i)}.
+}
+Substitution gives the integrand $IF_PK_G$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{E2 -- Magog residue formula}\hypertarget{thm-E2}{}
+\textbf{Statement.} For $k\ge2$ and $a,b\ge0$, $(-1)^e k!J_{ab}M=\operatorname{Res}_0J_{ab}(IK_M)$.
+
+
+{\small\textit{Uses: }\T{EMCT}, \T{EMDET}}\par
+
+\textbf{Proof.} By EMCT and EMDET,
+\fiteq{
+ \begin{aligned}
+ k!M &=\operatorname{CT}_z\frac{\Lambda^h\det[H_i(z_j)]\Delta(z)}
+ {\prod_j A(z_j)\bar z_j\prod_{i<j}E_{ij}},\\
+ \det[H_i(z_j)]&=\frac{(-1)^e\Lambda^k}{\prod_j(1-2z_j)}\mathcal R
+ \left[\Delta(z)\prod_j\frac{(1-Pz_j)\bar z_j z_j^{3-\ell}}{1-Q\bar z_j}\right]\\
+ &=\frac{(-1)^e\Lambda^{k-1}}{\prod_j(1-2z_j)b_Q(v_j)} Z_\ell ,
+ \end{aligned}
+}
+The ratio between the expressions being reflected is $v_j/b_Q(v_j)$, which is reflection invariant. Substituting $A(z)=(1-Pz)\bar z/(1-2z)$ and using $\operatorname{CT}_z f=\operatorname{Res}_0(f/\prod_jz_j)$ gives
+\fiteq{
+ (-1)^e k!M=\operatorname{Res}_0\left[
+ \frac{\Lambda^{n-1}Z_\ell}{\prod_j b_Q(v_j)}
+ \frac{\Delta(z)}{\prod_{i<j}E_{ij}}\prod_j\frac1{z_j(1-Pz_j)\bar z_j^2}\right].
+}
+The marking coefficients agree in every degree.\hfill$\square$
+
+
+\section{G06 -- The common reflection identity}
+
+
+
+Let $k\in\mathbb N$ and $k\ge2$. Take $P,Q,z_1,\ldots,z_k$ independent, working in $\mathscr F_k$ of (G05.1). Use reflections and alternation (G05.4), $D,E,S,C$ of (G05.3), $g_j,K_G,K_M$ of (G05.8) and $F_P$ of (G05.9).
+
+Use the following abbreviations.
+\eqdef{G06.1}{u_i\coloneqq1-z_i,\quad v_i\coloneqq z_i(1-z_i),\quad e\coloneqq k(k-1)/2,\quad t\coloneqq P(P-1).}
+The expression $u_i,v_i$ is polynomial in $\mathbb Q[z_1,\ldots,z_k]$, and $t$ polynomial in $\mathbb Q[P]$. Here $t$ is the marking expression, not the short-boundary statistic. For $v,w$ independent over $\mathbb Q$ define
+\eqdef{G06.2}{V(v,w)\coloneqq v+w-3vw+v^2w^2,\qquad N_P\coloneqq F_P\prod_i b_P(v_i),\qquad F_0\coloneqq F_P\big|_{P=0}}
+We have $V\in\mathbb Q[v,w]$, $N_P\in\mathscr F_k$ and $F_0\in\mathbb Q(z_1,\ldots,z_k)$. Without subscripts $\prod V$ means $\prod_{i<j}V(v_i,v_j)$. The expression $\Delta(w)$ is (G05.2) for list $w=(w_1,\ldots,w_k)\in\mathscr F_k^k$ of length $k$.
+
+Abbreviate the terminal determinant by
+\eqdef{G06.3}{G(z)\coloneqq\det[g_{j-1}(z_i)]_{i,j=1}^{k}\in\mathbb Q(z_1,\ldots,z_k)}
+Use subscript $G_{m,n,k}(P,Q)$ for the array enumerator; the bordered Pfaffian notation $\operatorname{Pf}[A;c]$ is in G38.
+
+\head{Repeated formulas}\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{K1 -- Reflection kernel identity}\hypertarget{thm-K1}{}
+\textbf{Statement.} For all $k\ge2$, $\mathcal R(F_PK_G)=\mathcal RK_M$ as rational functions in the independent marks and coordinates.
+
+
+{\small\textit{Uses: }\T{KDET}, \T{K2}, \T{K3}, \T{K4}}\par
+
+\textbf{Proof.} KDET gives $R_iF_P=F_P$. Apply K2, K3 and K4 in order:
+\fiteq{
+ \begin{aligned}
+ \mathcal R(F_PK_G)
+ &=F_P\mathcal R K_G
+ =\prod_i\frac{2z_i-1}{v_i^2}\frac{(-1)^e\Delta(v)F_0F_P}{\prod V}\\
+ &=\prod_i\frac{2z_i-1}{v_i^2 b_P(v_i)}\operatorname{Pf}[L;1]
+ =\mathcal R K_M,
+ \end{aligned}
+}
+Here $N_P=F_P\prod_i b_P(v_i)$, and
+$L_{ij}=(v_i-v_j)(1+P(P-1)v_iv_j)/V(v_i,v_j)$. \hfill$\square$
+
+
+\section{G07 -- Center invariance}
+
+
+$a,b\in\mathbb N$, $b\le h=n-k$. 
+\eqdef{G07.1}{W=J_{ab}(IH_G)\ \text{or}\ J_{ab}(IH_M),\qquad J_{ab}=[\delta^b][\eta^a],\ \eta=P-1,\ \delta=Q-1.}
+\eqdef{G07.2}{|\varepsilon|=\sum_i\varepsilon_i,\quad\operatorname{Res}_\varepsilon=\operatorname{res}_{z_k=\varepsilon_k}\cdots\operatorname{res}_{z_1=\varepsilon_1}}
+
+\needspace{5\baselineskip}\subsection*{R1 -- Change of Gog residue centers}\hypertarget{thm-R1}{}
+\textbf{Statement.} For $k\ge2$, $a\ge0$ and $b\le h$, put $W=J_{ab}(IH_G)$. For any $\varepsilon\in\{0,1\}^k$, $(-1)^{|\varepsilon|}\operatorname{Res}_{\varepsilon}W=\operatorname{Res}_0W$.
+
+
+{\small\textit{Uses: }\T{R3}, \T{R4}, \T{R5}, \T{KDET}}\par
+
+\textbf{Proof.} By KDET and $b_Q(v_i)=(1-Qz_i)(1-Q\bar z_i)$,
+\fiteq{
+ IH_G=\frac{\Lambda^{h+1}F_k(v_1,\ldots,v_k)Z_\ell\det[g_{j-1}(z_i)]}
+ {\prod_i(1-Qz_i)\prod_{i<j}B(z_i,z_j)}=U .
+}
+Both $Z_\ell$ and $\det[g_{j-1}(z_i)]$ are alternating, while the other factors are symmetric, so any coordinate can be chosen as $x$.
+By R4 (under $b\le h$), the finite poles of $W=J_{ab}U$ in $x$ are
+$0,1,T_c(y)$, with $\operatorname{res}_{x=T_c(y)}W=\partial_yH_c$ and $\operatorname{res}_{x=\infty}W=0$.
+Apply R3:
+\fiteq{
+ (-1)^{|\varepsilon|}\operatorname{Res}_{\varepsilon}W=\operatorname{Res}_0 W .
+}
+The local calculation R5 also kills the contribution of every moving pole and gives the same change of center.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R2 -- Change of Magog residue centers}\hypertarget{thm-R2}{}
+\textbf{Statement.} The assertion R1 also holds with $W=J_{ab}(IH_M)$.
+
+
+{\small\textit{Uses: }\T{R6}, \T{R7}}\par
+
+\textbf{Proof.} By R6, $W$ is a finite sum
+\fiteq{
+ W=\sum_{\alpha}c_\alpha\prod_{B\in\mathcal P_\alpha}f_{\alpha,B}(z_B),
+ \qquad |B|\in\{1,2\},
+}
+Each $\mathcal P_\alpha$ is a partition of $[k]$. Since $f_{\alpha,B}$ depends only on the variables in $B$, restrict the fixed full residue order to each block $B$:
+\fiteq{
+ (-1)^{|\varepsilon|}\operatorname{Res}_{\varepsilon}W=
+ \sum_\alpha c_\alpha\prod_{B\in\mathcal P_\alpha}
+ (-1)^{|\varepsilon_B|}\operatorname{Res}_{\varepsilon_B}f_{\alpha,B}
+ \overset{\mathrm{R7}}=\sum_\alpha c_\alpha\prod_{B\in\mathcal P_\alpha}\operatorname{Res}_{0}f_{\alpha,B}
+ =\operatorname{Res}_0W.
+}\hfill$\square$
+
+
+\section{G08 -- Gog row histories and completion}
+
+
+Let $m,n,k\in\mathbb Z$ be integers satisfying $m\ge0$ and $n\ge k\ge2$. Use G01 for arrays and marks, G39 for series, and common notation for reflection and antisymmetrization.
+Take $P,Q,z_1,\ldots,z_k$ independent over $\mathbb Q$ and work in $\mathbb Q(P,Q,z_1,\ldots,z_k)$.
+\eqdef{G08.1}{h\coloneqq n-k,\quad \ell\coloneqq m+k,\quad L\coloneqq m+n,\quad e\coloneqq k(k-1)/2.}
+Set $\bar z\coloneqq1-z$, $v(z)\coloneqq z(1-z)$ and $\Lambda\coloneqq\prod_{i=1}^k v(z_i)^{-1}$.
+Use common polynomials $D,E$ and define the products
+\eqdef{G08.2}{D_+\coloneqq\prod_{i<j}D(z_i,z_j),\quad D_-\coloneqq\prod_{i<j}D(z_j,z_i),\quad E_+\coloneqq\prod_{i<j}E(z_i,z_j)}
+Pair products range over $1\le i<j\le k$ unless otherwise specified.
+For positive integer $j$ and indeterminate $z$ define
+\eqdef{G08.3}{c(z)\coloneqq(1-z)(1-Qz),\qquad f(j,z)\coloneqq\begin{cases}z^2/(1-P(1-z))&j=1,\\z^j&j\ge2.\end{cases}}
+A strict row is a strictly increasing finite integer sequence. For positive strict row $p=(p_1,\ldots,p_k)$ and integer $B$ define its rational encoding by
+\eqdef{G08.4}{\Phi_B(p)\coloneqq\operatorname{Alt}\operatorname{ASym}\!\left[D_+E_+\prod_{i=1}^kz_i^{-B}c(z_i)f(p_i,z_i)\right]}
+The indicator $[\mathcal P]$ equals $1$ if $\mathcal P$ is true and $0$ otherwise.
+\eqdef{G08.5}{A_\ell\coloneqq\sum_{1\le p_1<\cdots<p_k\le\ell}P^{[p_1=1]}Q^{[p_k=\ell]}\Phi_\ell(p).}
+A width-preserving history is a list of positive strict rows of length $k$ with last entry in row $i$ at most $\ell+i-1$ and adjacent rows $p,q$ satisfying $p_j\le q_j$ and $q_j\le p_{j+1}$ ($j<k$).
+
+A completion of strict row $p$ of length $r\ge1$ is a triangle below it of row lengths $r-1,\ldots,1$, each adjacent lower row $q$ satisfying $p_i\le q_i\le p_{i+1}$. Negative entries are allowed. Write its finite set as $\mathcal C(p)$ and define $U(p)\coloneqq|\mathcal C(p)|$, $U(\varnothing)\coloneqq1$; e.g. $U((1,4))=4$.
+For $s=(s_1,\ldots,s_k)\in\mathbb Z^k$ define Laurent monomials and Laurent polynomials by
+\eqdef{G08.6}{z^s\coloneqq\prod_{i=1}^kz_i^{s_i},\qquad \Psi_s(z)\coloneqq\operatorname{ASym}(D_+z^s).}
+For new coefficient indeterminate $t$ and $j\in\mathbb Z_{\ge0}$ define
+\eqdef{G08.7}{g_j(z)\coloneqq[t^j]\frac1{(1-z(1+t))(1+(1-z)t)},\qquad B_k(z)\coloneqq\det[g_{j-1}(z_i)]_{i,j=1}^k}
+We have $g_j(z)\in\mathbb Q(z)$, $B_k(z)\in\mathbb Q(z_1,\ldots,z_k)$; put $B_0\coloneqq1$.
+The extraction $[z^u]$ ($u\in\mathbb Z^k$) reads the indicated power at zero; $\operatorname{CT}$ uses $u=(0,\ldots,0)$. With marks substitute $P\coloneqq1+\eta$ and $Q\coloneqq1+\delta$, extract $\eta$ then $\delta$ then process $z_1,\ldots,z_k$ in order.
+
+\needspace{5\baselineskip}\subsection*{EGROW -- Equal-width row growth}\hypertarget{thm-EGROW}{}
+\textbf{Statement.} The sum over all admissible histories of $h+1$ rows, weighting each row by its two boundary marks and the last row by $\Phi_L(p)$, is $\Lambda^hA_\ell$.
+
+
+{\small\textit{Uses: }\T{ETR}}\par
+
+\textbf{Proof.} $S_t=\sum_{(p^{(0)},\ldots,p^{(t)})}\prod_{j=0}^{t}w_j(p^{(j)})\Phi_{\ell+t}(p^{(t)})$, 
+Put $w_j(p)=P^{[p_1=1]}Q^{[p_k=\ell+j]}$. The final row $q$ of a history satisfies
+$p_i\le q_i\le p_{i+1}$ $(i<k)$, $p_k\le q_k\le\ell+t$ and strict increase. By ETR,
+\fiteq{
+ S_t=\sum_{(p^{(0)},\ldots,p^{(t-1)})}\left(\prod_{j<t}w_j(p^{(j)})\right)
+ \sum_q w_t(q)\Phi_{\ell+t}(q)=\Lambda S_{t-1}.
+}
+Since $S_0=A_\ell$, we obtain $S_h=\Lambda^hA_\ell$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EGEND -- Attach a terminal triangle}\hypertarget{thm-EGEND}{}
+\textbf{Statement.} For $1\le p_1<\cdots<p_k\le L$, the functional
+\fiteq{J(H)=\frac{(-1)^e}{k!}\operatorname{CT}\left(\frac{HB_k}{D_+D_-E_+\prod_i c(z_i)}\right)}
+applied to $\Phi_L(p)$ counts completions with mark $P$ for each lower row beginning with one.
+
+
+{\small\textit{Uses: }\T{EPROJ}, \T{ECON}}\par
+
+\textbf{Proof.} EPROJ gives the desired completion weight:
+\fiteq{
+ \sum_{y_1<\cdots<y_k\le L}U(y)[z^{y-L}]\frac{H}{D_+E_+\prod_i c(z_i)},\qquad H=\Phi_L(p).
+}
+Set $s_i=L-y_{k+1-i}$. The rowwise operation $(a_1,\ldots,a_r)\mapsto(L-a_r,\ldots,L-a_1)$ preserves interlacing and is an involution; hence $U(y)=U(s)$.
+The factor $H$ is alternating under variable permutations, $E_+\prod_i c(z_i)$ is symmetric, and CT is permutation invariant. Hence
+\fiteq{
+ \operatorname{CT}\frac{Hz^{s^{\rm rev}}}{D_+E_+\prod_i c(z_i)}
+ =\frac1{k!}\operatorname{CT}\frac{H\operatorname{ASym}(D_-z^{s^{\rm rev}})}{D_+D_-E_+\prod_i c(z_i)}
+ =\frac{(-1)^e}{k!}\operatorname{CT}\frac{H\Psi_s}{D_+D_-E_+\prod_i c(z_i)} .
+}
+By ECON, $\sum_sU(s)\Psi_s=B_k$. At each marking degree the negative exponents in each variable of $H$ are bounded, so only finitely many $s$ contribute to CT.\hfill$\square$
+
+
+\section{G09 -- Magog branch determinant}
+
+
+Let $m,n,k\in\mathbb Z$ satisfy $m\ge0$ and $n\ge k\ge2$, and $P,Q,z$ be independent over $\mathbb Q$. Use G01 for Magog and $M=M_{m,n,k}(P,Q)\in\mathbb Z[P,Q]$, G38 for determinants and G39 for coefficients.
+\eqdef{G09.1}{\begin{gathered}h\coloneqq n-k,\quad\ell\coloneqq m+k,\quad e\coloneqq k(k-1)/2,\quad N\coloneqq m+2n-2,\\ a_i\coloneqq n-i,\quad H_i^0\coloneqq m+2(i-1),\quad D_i\coloneqq m+n+i-2,\quad D_*\coloneqq D_k,\quad c_i\coloneqq m+2i-3\quad(1\le i\le k).\end{gathered}}
+These parameters are integers; only $c_i$ may be $-1$. Define the following rational expressions.
+\eqdef{G09.2}{\bar z\coloneqq1-z,\quad v(z)\coloneqq z(1-z),\quad\lambda(z)\coloneqq\frac1{v(z)},\quad A(z)\coloneqq\frac{(1-Pz)(1-z)}{1-2z}.}
+For integer $c$ define the element of $\mathbb Q(P,Q,z)$ by
+\eqdef{G09.3}{u_c(z)\coloneqq\sum_{t\in\{z,1-z\}}A(t)t^{-c},\qquad u_c^*(z)\coloneqq\sum_{t\in\{z,1-z\}}A(t)t^{-c}\frac{t}{1-Q+Qt}}
+The summation notation $t$ indicates two substitutions. For row $i\in\{1,\ldots,k\}$ define
+\eqdef{G09.4}{H_i(z)\coloneqq\begin{cases}\lambda(z)^{k-i+1}u_{c_i}(z)&i<k,\\\lambda(z)u_{c_k}^*(z)&i=k\end{cases}}
+Take $z_1,\ldots,z_k$ independent and set $\Lambda\coloneqq\prod_j\lambda(z_j)$, $\Delta(z)\coloneqq\prod_{i<j}(z_j-z_i)$, $E(x,y)\coloneqq1-xy$. Use reflection alternation $\operatorname{Alt}$.
+
+Set $P\coloneqq1+\eta$ and $Q\coloneqq1+\delta$. Take formal mark variables $\eta,\delta$. For $a,b,d\in\mathbb Z_{\ge0}$,
+\eqdef{G09.5}{[\eta^a\delta^b]B_{i,d}\coloneqq\operatorname{CT}_z[\delta^b][\eta^a]\!\left(\lambda(z)^hH_i(z)z^d/A(z)\right)}
+define $B_{i,d}\in\mathbb Q[[\eta,\delta]]$ as above. The expression $\operatorname{CT}_z$ is the coefficient of $z^0$. Abbreviation $B_{i,d}=\operatorname{CT}_z(\cdots)$ preserves marking-first order. Multivariate CT is taken in order $z_1,\ldots,z_k$.
+
+\needspace{5\baselineskip}\subsection*{EMCT -- Free-endpoint constant term}\hypertarget{thm-EMCT}{}
+\textbf{Statement.} $k!M=\operatorname{CT}_z\bigl(\Lambda^h\det[H_i(z_j)]\Delta(z)/(\prod_j A(z_j)\bar z_j\prod_{i<j}E_{ij})\bigr)$.
+
+
+{\small\textit{Uses: }\T{BLW}, \T{EMCOL}, \T{EMPATH}}\par
+
+\textbf{Proof.} By BLW and the definition of $B_{i,d}$,
+\fiteq{
+ \begin{aligned}
+ \frac{\Delta(z)}{\prod_j(1-z_j)\prod_{i<j}E_{ij}}&=
+ \sum_{0\le d_1<\cdots<d_k}\det[z_i^{d_j}],\\
+ \operatorname{CT}_z\left(\prod_j\frac{\lambda(z_j)^h}{A(z_j)}
+ \det[H_i(z_j)]\det[z_i^{d_j}]\right)
+ &=\sum_{\pi,\sigma\in\mathfrak S_k}\operatorname{sgn}(\pi\sigma)\prod_i B_{i,d_{\sigma(\pi(i))}}
+ =k!\det[B_{i,d_j}].
+ \end{aligned}
+}
+Hence the constant term on the right is
+\fiteq{
+ k!\sum_d\det[B_{i,d_j}]
+ \overset{\mathrm{EMCOL}}=k!\sum_{0\le d_1<\cdots<d_k\le D_*}\det[C_i(d_j)]
+ \overset{\mathrm{EMPATH}}=k!M.
+}
+For each $[\delta^j]$, columns with $d>D_*+j$ vanish, so interchanging the sums is finite.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EMDET -- Reflection representation of the branch determinant}\hypertarget{thm-EMDET}{}
+\textbf{Statement.} The determinant of the $H_i(z_j)$ equals $(-1)^e\Lambda^k/\prod_j(1-2z_j)$ times the reflection alternation of $\Delta(z)\prod_j(1-Pz_j)\bar z_j z_j^{3-\ell}/(1-Q\bar z_j)$.
+
+
+{\small\textit{Uses: }\T{BD}}\par
+
+\textbf{Proof.} Put $t_j\in\{z_j,\bar z_j\}$, $r_j=(1-t_j)/t_j$, and $\lambda_j=1/v(z_j)$. The contribution of branch $t_j$ of $H_i(z_j)$ is
+\fiteq{
+ \lambda_j^k A(t_j)t_j^{1-m}
+ \begin{cases}r_j^{i-1}&i<k,\\r_j^{k-1}/(1+(1-Q)r_j)&i=k,\end{cases}
+}
+Indeed $\lambda_j^{-1}t_j^{-2}=r_j$.
+After multiplying each column by $1+(1-Q)r_j$, row $i<k$ becomes $r_j^{i-1}+(1-Q)r_j^i$.
+Adding suitable multiples of rows from the last row upward gives $[r_j^{i-1}]$.
+\fiteq{
+ \det[r_j^{i-1}]=\prod_{i<j}(r_j-r_i)
+ =\frac{(-1)^e\Delta(t)}{\prod_j t_j^{k-1}}.
+}
+Hence the branch determinant is
+\fiteq{
+ (-1)^e\Lambda^k\Delta(t)\prod_j\frac{(1-Pt_j)(1-t_j)t_j^{3-\ell}}{(1-2t_j)(1-Q+Qt_j)}.
+}
+Sum over all branches and use $1-2t_j=(-1)^{[t_j=\bar z_j]}(1-2z_j)$.\hfill$\square$
+
+
+\section{G10 -- Reflected kernels}
+
+
+
+Let $k\in\mathbb N$ and $k\ge2$, with independent $P,Q,z_1,\ldots,z_k$ in field $\mathscr F_k\coloneqq\mathbb Q(P,Q,z_1,\ldots,z_k)$. Index $i,j$ ranges over $1,\ldots,k$. Use $u_i\coloneqq1-z_i$, $v_i\coloneqq z_i(1-z_i)$, $e\coloneqq k(k-1)/2$ and $\Delta$ of (G05.2), $D,E,S,C$ of (G05.3), reflection sum $\mathcal R$ and reflection $R_i\coloneqq R_{\{i\}}$ of (G05.4), kernel $K_G,K_M\in\mathscr F_k$ and coefficient $g_j$ of (G05.8), and $F_P\in\mathscr F_k$ of (G05.9).
+
+Define $t\in\mathbb Q[P]$, $b_P(X)\in\mathbb Q[P,X]$ and $N_P,F_0\in\mathscr F_k$ by
+\eqdef{G10.1}{\begin{aligned}t&\coloneqq P(P-1),& b_P(X)&\coloneqq1-P+P^2X,\\N_P&\coloneqq F_P\prod_{i=1}^k b_P(v_i),&F_0&\coloneqq F_P\big|_{P=0}.\end{aligned}}
+Here $X$ serves for coefficients, and $P=0$ means substitution in a rational expression of $F_P$.
+
+Take independent $X,Y$ and define polynomial $V\in\mathbb Q[X,Y]$ and skew matrix $L\in\mathscr F_k^{k\times k}$ by
+\eqdef{G10.2}{\begin{aligned}V(X,Y)&\coloneqq X+Y-3XY+X^2Y^2,\\L_{ij}&\coloneqq\frac{(v_i-v_j)(1+t v_i v_j)}{V(v_i,v_j)}\ (i\ne j),\qquad L_{ii}\coloneqq0.\end{aligned}}
+Abbreviate $\prod V\coloneqq\prod_{1\le i<j\le k}V(v_i,v_j)$; put $\prod E\coloneqq\prod_{1\le i<j\le k}E(z_i,z_j)$ and define $\prod C$ and $\prod S$ analogously. See G38. The notation $\operatorname{Pf}[L;1]$ means $\operatorname{Pf}L$ for even $k$; for odd size append $*$ with $L_{i*}\coloneqq1$, $L_{*i}\coloneqq-1$ and $L_{**}\coloneqq0$.
+
+Define $r,s\in\mathbb N$, rational function $J\in\mathbb Q(X)$, $J_i\in\mathscr F_k$ and sign $\sigma_k\in\{1,-1\}$ by
+\eqdef{G10.3}{\begin{aligned}r&\coloneqq\lfloor k/2\rfloor,\qquad s\coloneqq k-r,\qquad \sigma_k\coloneqq(-1)^{r(r-1)/2},\\J(X)&\coloneqq\frac{(1-X)^3}{X^2},\qquad J_i\coloneqq J(v_i).\end{aligned}}
+For independent $T$ define polynomial $H_k(T)\in\mathbb Q(z_1,\ldots,z_k)[T]$ in $T$ by
+\eqdef{G10.4}{H_k(T)\coloneqq\det\left[(1-Tv_i^2)J_i^j\ (0\le j<r)\ \middle|\ v_iJ_i^j\ (0\le j<s)\right]_{i=1}^k}
+The determinant has $r$ columns then $s$ columns in the $k\times k$ matrix, ordered by $j$ in each block. Substitute $t$ of (G10.1) to obtain $H_k(t)$.
+\head{Repeated formulas}\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{K2 -- Edgewise Magog reflection}\hypertarget{thm-K2}{}
+\textbf{Statement.} $\mathcal RK_M=(\prod_i(2z_i-1)/(v_i^2b_P(v_i)))\operatorname{Pf}[L;1]$.
+
+
+{\small\textit{Uses: }\T{BSCH}, \T{KEDGE}}\par
+
+\textbf{Proof.} Put $u_i=1-z_i$. Using $\Delta(z)/\prod E=\operatorname{Pf}[(z_j-z_i)/E_{ij};1]$ (BSCH) and
+\fiteq{
+ \frac{v_i^2b_P(v_i)}{z_i(1-Pz_i)u_i^2}=z_i(1-Pu_i)=z_i-Pv_i=:a_i
+}
+Multiplying $\mathcal RK_M$ by $\prod_i v_i^2b_P(v_i)$ therefore gives
+$\mathcal R\operatorname{Pf}[a_i a_j (z_j-z_i)/E_{ij};a_i]$. 
+Each label occurs in exactly one edge of a matching. By KEDGE,
+\fiteq{
+ (1-R_i)(1-R_j)\frac{a_i a_j(z_j-z_i)}{E_{ij}}
+ =(2z_i-1)(2z_j-1)L_{ij},\qquad
+ (1-R_i)a_i=2z_i-1.
+}
+Extract the common factor $\prod_i(2z_i-1)$ from each term; $\operatorname{Pf}[L;1]$ remains.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{K3 -- Reflection of the Gog terminal determinant}\hypertarget{thm-K3}{}
+\textbf{Statement.} $\mathcal RK_G=(-1)^e\Delta(v)F_0\prod_i(2z_i-1)/v_i^2\,/\,\prod_{i<j}V(v_i,v_j)$.
+
+
+{\small\textit{Uses: }\T{K5}}\par
+
+\textbf{Proof.} Put $v=x(1-x),\ w=y(1-y)$.
+\fiteq{
+ \begin{aligned}
+ E(x,y)D(x,y)&=1-x+x^2w,\\
+ S(x,y)D(y,x)&=x+(1-x)^2w,\\
+ C(x,y)D(x,y)D(y,x)&=v+(1-3v)w+v^2w^2=V(v,w).
+ \end{aligned}
+}
+Therefore $E_{ij}D_{ij}D_{ji}=V(v_i,v_j)/S_{ij}$. The expressions $v_i,V(v_i,v_j)$ are invariant under reflection.
+\fiteq{
+ \begin{aligned}
+ \mathcal RK_G&=\frac{\prod_i v_i^{k-2}}{\prod V}\mathcal R\left[G(z)\prod_{i<j}S_{ij}\prod_i(1-Qu_i)\right]\\
+ &\overset{\mathrm{K5}}=\frac{(-1)^e\Delta(v)F_0}{\prod V}\prod_i\frac{2z_i-1}{v_i^2}.
+ \end{aligned}
+}\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{K4 -- Product of the boundary factors}\hypertarget{thm-K4}{}
+\textbf{Statement.} $F_0N_P=(-1)^e\prod_{i<j}V(v_i,v_j)\operatorname{Pf}[L;1]/\Delta(v)$.
+
+
+{\small\textit{Uses: }\T{KPROD}, \T{KDET}, \T{KODD}}\par
+
+\textbf{Proof.} Substitute $x_i=J_i$, $A_i=(1,v_i)$ and $B_i=(1-tv_i^2,v_i)$ into KPROD.
+\fiteq{
+ [A_i,A_j]=v_j-v_i,\quad [B_i,B_j]=(v_j-v_i)(1+tv_iv_j),
+ \quad J_j-J_i=\frac{(v_i-v_j)V(v_i,v_j)}{v_i^2v_j^2}.
+}
+Hence $W_{ij}=v_i^2v_j^2L_{ij}$, and the boundary column for odd width is $v_i^2$.
+\fiteq{
+ H_k(0)H_k(t)=\Delta(J)\operatorname{Pf}[W;v_i^2]
+ =\frac{(-1)^e\Delta(v)\prod V}{\prod_i v_i^{2(k-1)}}\left(\prod_i v_i^2\right)\operatorname{Pf}[L;1].
+}
+By KDET, $\sigma_k^2=1$, so
+\fiteq{F_0N_P=\frac{\prod_i v_i^{2(k-2)}H_k(0)H_k(t)}{\Delta(v)^2}=(-1)^e\frac{\prod V}{\Delta(v)}\operatorname{Pf}[L;1].}
+KODD gives an alternative specialization to odd width.\hfill$\square$
+
+
+\section{G11 -- Exactness and center changes}
+
+
+Let $N\in\mathbb N$, $N\ge1$. Let $z_1,\ldots,z_N$ be algebraically independent over $\mathbb Q$ and consider $f\in\mathbb Q(z_1,\ldots,z_N)$. No nonzero rational-coefficient polynomial in the independent variables vanishes.
+Select $j\in\{1,\ldots,N\}$ and put $x\coloneqq z_j$. The field of the other $N-1$ variables is
+\eqdef{G11.1}{K_x\coloneqq\mathbb Q(z_i\mid 1\le i\le N,\ i\ne j)}
+View $f$ in $K_x(x)$. Having finite poles in $t\in K_x$ means the reduced denominator over $K_x[x]$ factors into $x-t$; the pole list is exhaustive.
+
+Use G40 for residues, regularity and derivatives. At $t\in K_x$, at most simple means $(x-t)f$ is regular at $x=t$. Write reflection $R_x$ and derivatives $\partial_i$ for each $1\le i\le N$ as
+\eqdef{G11.2}{R_x f\coloneqq f(z_1,\ldots,z_{j-1},1-x,z_{j+1},\ldots,z_N),\qquad
+\partial_i\coloneqq\frac{\partial}{\partial z_i}}
+The expression $H\in\mathbb Q(z_1,\ldots,z_N)$ is exact in coordinates $A\subseteq\{1,\ldots,N\}$ if $H_i$ ($i\in A$) in the same rational-function field satisfy $H=\sum_{i\in A}\partial_iH_i$. For exactness in remaining coordinates take $H_i$ from $K_x$ and differentiate only outside $x$.
+
+Let $d=(d_1,\ldots,d_N)\in\{0,1\}^N$ be the centers.
+\eqdef{G11.3}{|d|\coloneqq\sum_{i=1}^Nd_i,\qquad
+\rho_d(f)\coloneqq\operatorname{res}_{z_N=d_N}\cdots\operatorname{res}_{z_1=d_1}f}
+Perform rightmost operation $z_1$ first. The notation $\rho_0$ means all centers equal $0$; orient by $(-1)^{|d|}\rho_d(f)$. Untreated variables are rational coefficients.
+
+\needspace{5\baselineskip}\subsection*{R3 -- Exact moving residues imply center invariance}\hypertarget{thm-R3}{}
+\textbf{Statement.} Suppose for each coordinate $x$, the finite poles of $f$ are confined to $0,1$ and finitely many rational functions of the other coordinates, all non-endpoint residues are exact in the other coordinates, and the residue at infinity vanishes. Then $(-1)^{|d|}\rho_d(f)=\rho_0(f)$.
+
+
+{\small\textit{Uses: }\T{R10}, \T{R11}}\par
+
+\textbf{Proof.} Fix each coordinate $x=z_j$. By the assumptions and R10,
+\fiteq{
+ f-R_x f=\sum_{i=1}^N\partial_i H_i
+ \quad (H_i\in\mathbb Q(z_1,\ldots,z_N)).
+}
+R11 gives $\rho_d(f)=\rho_d(R_x f)$ for every $d\in\{0,1\}^N$.
+The identity $\operatorname{res}_{x=c}R_x f=-\operatorname{res}_{x=1-c}f$ follows by comparing the $u^{-1}$ coefficients in $x=c+u$.
+Consequently $\rho_d(f)=-\rho_{d^{(j)}}(f)$, where $d^{(j)}$ differs by flipping only coordinate $j$. Change each 1 in $d$ to 0 in turn:
+$\rho_d(f)=(-1)^{|d|}\rho_0(f)$. \hfill$\square$
+
+
+\section{G12 -- Gog rational density}
+
+
+Let $m,h\in\mathbb N$, $k\in\mathbb N$, $k\ge2$; set $n\coloneqq k+h$ and $\ell\coloneqq m+k$. Take $P,Q,z_1,\ldots,z_k$ independent over $\mathbb Q$. Use $\bar z,v(z),\Lambda,\Delta$, reflections $R_i$, alternation $\mathcal R$ of (G05.2),(G05.4). The expression $g_j(z)\in\mathbb Q(z)$ ($j\in\mathbb N$) is from (G05.8). Write $Z$ for $Z_\ell$ of (G05.7).
+
+Put $a,b\in\mathbb N$. Substitute $P=1+\eta$ and $Q=1+\delta$ and expand in independent $\eta,\delta$. For $A\in\mathbb Q(z_1,\ldots,z_k)(P,Q)$ regular at the marking origin define
+\eqdef{G12.1}{[a,b]A\coloneqq[\delta^b]\bigl([\eta^a]A(1+\eta,1+\delta,z_1,\ldots,z_k)\bigr)}
+This is $J_{ab}A$ of (G05.5), with value in $\mathbb Q(z_1,\ldots,z_k)$. See G39.
+
+Let $r\in\mathbb N$, $r\ge1$ and $u_1,\ldots,u_r,X$ independent. Use polynomial $b_P$ of (G05.7) and define
+\eqdef{G12.2}{t\coloneqq P(P-1)\in\mathbb Q[P],\qquad J(X)\coloneqq\frac{(1-X)^3}{X^2}\in\mathbb Q(X),\qquad
+q_r\coloneqq\lfloor r/2\rfloor,\quad d_r\coloneqq r-q_r}
+Put $\Delta_r(u)\coloneqq\prod_{1\le i<j\le r}(u_j-u_i)$. The determinant has rows $i=1,\ldots,r$, first $q_r$ columns then $d_r$ columns, ordered by increasing $j$ in each block.
+\eqdef{G12.3}{F_r(u_1,\ldots,u_r)\coloneqq
+\frac{(-1)^{q_r(q_r-1)/2}\prod_{i=1}^r u_i^{r-2}}
+{\Delta_r(u)\prod_{i=1}^r b_P(u_i)}
+\det\Big[(1-tu_i^2)J(u_i)^j\ (0\le j<q_r)\ \big|\ u_iJ(u_i)^j\ (0\le j<d_r)\Big]}
+The expression $F_r$ is in $\mathbb Q(P,u_1,\ldots,u_r)$; empty arguments give $F_0\coloneqq1$. Permuting two arguments changes the sign of the determinant and $\Delta_r(u)$, so $F_r$ is symmetric. At fixed width $k$ abbreviate $F\coloneqq F_k$, $q\coloneqq q_k$ and $d\coloneqq d_k$. KDET identifies $F_k(v(z_1),\ldots,v(z_k))$ with boundary factor $F_P$ of (G05.9).
+
+Take distinct coordinates $x,y$ and remaining coordinates $s_1,\ldots,s_{k-2}$. Put $K\coloneqq\mathbb Q(s_1,\ldots,s_{k-2})$, with $K=\mathbb Q$ for $k=2$. Define polynomial $B\in\mathbb Q[x,y]$ and density $U\in\mathbb Q(P,Q,z_1,\ldots,z_k)$ by
+\eqdef{G12.4}{B(x,y)\coloneqq(1-xy)(1-x+xy)(1-y+xy),\qquad
+U\coloneqq\frac{\Lambda^{h+1}F_k(v(z_1),\ldots,v(z_k))Z\det[g_{j-1}(z_i)]_{i,j=1}^k}
+{\prod_{i=1}^k(1-Qz_i)\prod_{i<j}B(z_i,z_j)}}
+Define the three rational functions
+\eqdef{G12.5}{T_1(y)\coloneqq\frac1y,\qquad T_2(y)\coloneqq1-\frac1y,\qquad
+T_3(y)\coloneqq\frac1{1-y}\qquad\bigl(T_c\in\mathbb Q(y),\ c\in\{1,2,3\}\bigr)}
+The expression $[a,b]U$ belongs to $K(x,y)$. Take the residue in $x$ over $K(y)$. See G40.
+\head{Repeated formulas}\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+\eqdef{G05.7}{\begin{aligned}
+b_U(v)&\coloneqq1-U+U^2v,\\
+Z_\ell&\coloneqq\mathcal R\!\left[\Delta(z)\prod_i z_i^{2-\ell}(1-Pz_i)(1-Qz_i)\right],\\
+I&\coloneqq\Lambda^{n-1}Z_\ell\big/\prod_i b_Q(v_i).
+\end{aligned}}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{R4 -- Three moving-pole families}\hypertarget{thm-R4}{}
+\textbf{Statement.} For $a\ge0, b\le h$, the only possible finite $x$-poles of $[a,b]U$ are $0,1,T_c(y)$ for partners $y$. Each moving residue is a derivative in $y$ of a rational function in $K(y)$; the infinity residue vanishes.
+
+
+{\small\textit{Uses: }\T{R8}, \T{R9}, \T{R12}}\par
+
+\textbf{Proof.} Apply R8, R9 and R12 over the one-variable rational-function field $K(y)(x)$ (or over the field containing all partners as coefficients).
+\fiteq{
+ \begin{aligned}
+ \operatorname{Pole}_x([a,b]U)&\subseteq\{0,1\}\cup\bigcup_{y\ne x}\{T_1(y),T_2(y),T_3(y)\} &&(\mathrm{R8}),\\
+ \operatorname{res}_{x=T_c(y)}[a,b]U&=\partial_y H_c(y),\quad H_c\in K(y) &&(\mathrm{R9}),\\
+ \operatorname{res}_{x=\infty}[a,b]U&=0 &&(\mathrm{R12}).
+ \end{aligned}
+}
+The inequality $T_c(y)\ne T_{c'}(y)$ $(c\ne c')$ follows by comparing the three fractions directly. For distinct independent variables $y,s$, equality $T_c(y)=T_{c'}(s)$ is impossible because each $T_c$ is nonconstant. Thus the moving poles are exhausted.\hfill$\square$
+
+
+\section{G13 -- Magog matching decomposition}
+
+
+Let $m,h\in\mathbb N$ and $k\ge2$ be integers, put $n\coloneqq k+h$, $\ell\coloneqq m+k$. Take $P,Q,z_1,\ldots,z_k$ independent. Use $v(z)$, $\Lambda$, $\Delta$ of (G05.2), $b_Q$ and $Z_\ell$ of (G05.7), and abbreviate $Z\coloneqq Z_\ell$. Density $W_M\coloneqq I H_M=I K_M\in\mathbb Q(P,Q,z_1,\ldots,z_k)$ is (G05.7)--(G05.8). Put $a,b\in\mathbb N$, denote $J_{ab}$ of (G05.5) by $[a,b]$. Substitute $P=1+\eta$, $Q=1+\delta$ then extract $\eta$ first and $\delta$ second.
+
+Let $z$ be the coordinate indeterminate. Define $A(z)\in\mathbb Q(P,z)$ and, for row $i\in\{1,\ldots,k\}$, integers $a_i,p_i$ and rational functions $c_i(z)\in\mathbb Q(Q,z)$.
+\eqdef{G13.1}{A(z)\coloneqq\frac{(1-Pz)(1-z)}{1-2z},\qquad
+ a_i\coloneqq n-i\in\mathbb N,\quad p_i\coloneqq m+2i-3\in\mathbb Z,\qquad
+ c_i(z)\coloneqq\begin{cases}1&i<k,\\ z/(1-Q+Qz)&i=k\end{cases}}
+The subscript $i$ of $a_i$ is a row index; marking degrees $a$ have no subscript. Define row expressions by
+\eqdef{G13.2}{f_i(z)\coloneqq v(z)^{-a_i-2}\left(z^{-p_i}c_i(z)+\frac{A(1-z)}{A(z)}(1-z)^{-p_i}c_i(1-z)\right)
+\in\mathbb Q(P,Q,z)}
+In a univariate formula $v$ denotes $v(z)$.
+
+Take $x,y$ independent, and define integer total exponent $T$, expressions $M_u(z)$ for integer $u\in\mathbb Z$, and edge expression $S(x,y)$.
+\eqdef{G13.3}{T\coloneqq-m-2n-1\in\mathbb Z,\qquad M_u(z)\coloneqq z^u(1-z)^{T-u}\in\mathbb Q(z),\qquad
+S(x,y)\coloneqq\frac{y-x}{1-xy}\in\mathbb Q(x,y)}
+Here $S$ is used as in G21. Subscript $u,v$ is integer; with argument $v(z)$ is the polynomial (G05.2).
+
+Use coordinate labels $1,\ldots,k$ as vertices. A matching partitions these into pairs, leaving a singleton when $k$ is odd. See G40. Orient the residue for edge $(x,y)$ at centers $(\varepsilon_x,\varepsilon_y)\in\{0,1\}^2$, processing $x$ first, by
+\eqdef{G13.4}{(-1)^{\varepsilon_x+\varepsilon_y}
+\operatorname{res}_{y=\varepsilon_y}\operatorname{res}_{x=\varepsilon_x}H(x,y),
+\qquad H\in\mathbb Q(x,y)}
+For reversed order reverse residue operations. For a singleton set $H\in\mathbb Q(z)$, $\varepsilon\in\{0,1\}$ and orient by $(-1)^\varepsilon\operatorname{res}_{z=\varepsilon}H(z)$.
+\head{Repeated formulas}\eqdef{G05.7}{\begin{aligned}
+b_U(v)&\coloneqq1-U+U^2v,\\
+Z_\ell&\coloneqq\mathcal R\!\left[\Delta(z)\prod_i z_i^{2-\ell}(1-Pz_i)(1-Qz_i)\right],\\
+I&\coloneqq\Lambda^{n-1}Z_\ell\big/\prod_i b_Q(v_i).
+\end{aligned}}
+\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{R6 -- Matching decomposition of the Magog density}\hypertarget{thm-R6}{}
+\textbf{Statement.} The coefficient $[a,b]W_M$ is an integer linear combination of disjoint products of singleton terms $M_u(z)$ and edge terms $M_u(x)M_v(y)S(x,y)$. Every vertex is used once. The exponent from row $i$ and $\delta$-degree $j$ satisfies $u\ge1-m-n-i-j$, $0\le j\le b$.
+
+
+{\small\textit{Uses: }\T{R13}, \T{BSCH}, \T{R14}, \T{BS}, \T{BD}}\par
+
+\textbf{Proof.} By R13 and the definition of $W_M$, $W_M=(-1)^e\det[f_i(z_j)]\Delta(z)/\prod_{i<j}(1-z_i z_j)$.
+Insert BSCH and the determinant expansion:
+\fiteq{
+ W_M=(-1)^e\sum_{\pi,\mathcal P}\operatorname{sgn}(\pi)\epsilon(\mathcal P)
+ \left(\prod_{i=1}^k f_i(z_{\pi(i)})\right)
+ \prod_{\{p,q\}\in\mathcal P,\ p<q}S(z_p,z_q).
+}
+For odd width, $\mathcal P$ includes one singleton. The coefficient $[a,b]$ is
+a finite sum over nonnegative integer sequences satisfying $\sum_i a_i'=a,\ \sum_i j_i=b$.
+Applying R14 to each row $[a_i',j_i]f_i$ gives an integer linear combination of $M_{u_i}$ with $u_i\ge1-m-n-i-j_i$.
+The factors for edges are $M_u(x)M_v(y)S(x,y)$ and those for singletons are $M_u(z)$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R7 -- Oriented residues of an edge}\hypertarget{thm-R7}{}
+\textbf{Statement.} For $b\le h$ and $u,v\ge1-m-n-k-b$, all four oriented two-center residues of $M_u(x)M_v(y)S(x,y)$ agree in either order. The singleton assertion holds as well.
+
+
+{\small\textit{Uses: }\T{R15}, \T{R16}, \T{BR}}\par
+
+\textbf{Proof.} $F=M_u(x)M_v(y)S(x,y)$, $r_{cd}=\operatorname{res}_{y=d}\operatorname{res}_{x=c}F$. 
+By R15 and the one-variable residue sum,
+\fiteq{
+ r_{0d}+r_{1d}=-\operatorname{res}_{y=d}\operatorname{res}_{x=1/y}F-\operatorname{res}_{y=d}\operatorname{res}_{x=\infty}F=0
+ \quad(d=0,1).
+}
+R16 gives $r_{00}+r_{01}=0$. Thus $r_{00}=-r_{10}=-r_{01}=r_{11}$.
+The reverse order gives the same result by $F_{uv}(x,y)=-F_{vu}(y,x)$.
+For a singleton, the finite poles of $M_u$ are $0,1$ and $\deg_\infty M_u=T\le-2$, so
+$\operatorname{res}_0M_u+\operatorname{res}_1M_u=-\operatorname{res}_\infty M_u=0$. \hfill$\square$
+
+
+\section{G14 -- Local moving-pole lemma}
+
+
+Let $N\in\mathbb N$ and $x,y,\zeta_1,\ldots,\zeta_N$ independent over $\mathbb Q$. Put $K\coloneqq\mathbb Q(\zeta_1,\ldots,\zeta_N)$, and for $N=0$ put $K=\mathbb Q$. Write $y$ for the partner of $x$. The moving pole $T\in\mathbb Q(y)$ is one of
+\eqdef{G14.1}{\mathcal T\coloneqq\left\{\frac1y,\ 1-\frac1y,\ \frac1{1-y}\right\}\subset\mathbb Q(y)}
+Each is a fractional linear map $\frac{ay+b}{cy+d}$ ($a,b,c,d\in\mathbb Q$, $ad-bc\ne0$). At a finite zero of the denominator the image is $\infty$.
+
+See G40 for residues, regularity and rational primitives. Let $r(y)$ belong to
+\eqdef{G14.2}{K[y,1/y,1/(1-y)]\coloneqq
+\left\{\frac{p(y)}{y^i(1-y)^j}\ \middle|\ p\in K[y],\ i,j\in\mathbb N\right\}\subset K(y)}
+The expression $r/(x-T(y))$ lies in $K(x,y)$. For iterated residues fix a permutation of $x,y,\zeta_1,\ldots,\zeta_N$ and centers $0$ or $1$; apply residues in that order.
+
+\needspace{5\baselineskip}\subsection*{R5 -- Local moving-pole cancellation}\hypertarget{thm-R5}{}
+\textbf{Statement.} If $r(y)$ has denominator involving only $y,1-y$ and its residues at both endpoints vanish, the term $r(y)/(x-T(y))$ has zero iterated residue at all fixed centers in either order, with other coordinates included in any fixed order.
+
+
+{\small\textit{Uses: }\T{BR}, \T{R8}, \T{R9}, \T{R10}, \T{R11}, \T{R12}, \T{R17}}\par
+
+\textbf{Proof.} By BR, $r=p(y)+\sum_{j\ge2}\alpha_j y^{-j}+\beta_j(y-1)^{-j}$. Every term is a product of a coefficient in $K$ and a rational function of $y$, so taking residues in other coordinates first does not alter this form.
+\par If $x$ is treated first, at $x=d_x\in\{0,1\}$ we have $d_x-T(y)\ne0$, so
+$\operatorname{res}_{x=d_x}r/(x-T(y))=0$. 
+\par If $y=d$ is treated first and $T(d)\ne\infty$,
+\fiteq{
+ \operatorname{res}_{y=d}\frac{r}{x-T(y)}
+ =\sum_{j\ge0}\frac{\operatorname{res}_{y=d}(r(T(y)-T(d))^j)}{(x-T(d))^{j+1}} .
+}
+Since $T(y)-T(d)=O(y-d)$, the sum is finite. The coefficient at $j=0$ vanishes; $j\ge1$ gives higher-order poles or regular terms, so the subsequent $x$ residue also vanishes.
+For $T(d)=\infty$, expansion $(x-T(y))^{-1}=-\sum_{j\ge0}x^jT(y)^{-j-1}$ shows that the $y$ residue is a polynomial in $x$ and the $x$ residue again vanishes.
+\par In the formal proof set $r=H'$ and use
+\fiteq{
+ \frac{r}{x-T(y)}=\partial_y\frac{H}{x-T(y)}+\partial_x\frac{HT'(y)}{x-T(y)}
+}
+(R10, R11). In the Gog application R8, R9 and R17 provide this form. By R12 and the residue sum, the coefficient $r_0,r_1$ of the fixed simple poles is $r_0+r_1=-\sum_c r_c(y)$. The right-hand side has zero iterated residue in the remaining coordinates, so the fixed-center values have opposite signs.\hfill$\square$
+
+
+\section{G15 -- Row transitions and projection}
+
+
+Shape $m,n,k\in\mathbb Z$ satisfies $m\ge0$, $n\ge k\ge2$; use $h,\ell,L,e$ of (G08.1). Take $P,Q,z_1,\ldots,z_k$ independent over $\mathbb Q$. Rows, histories, completions and counts $U(p)\in\mathbb Z_{\ge0}$ are in G08.
+Use $D_+,D_-,E_+$ of (G08.2), $c(z),f(j,z)$ of (G08.3), $\Phi_B(p)$ of (G08.4), $A_\ell$ of (G08.5), $\Psi_s$ of (G08.6), $B_k$ of (G08.7). Set $\bar z\coloneqq1-z$, $v(z)\coloneqq z(1-z)$ and $\Lambda\coloneqq\prod_i v(z_i)^{-1}$.
+
+Let $B\in\mathbb Z$ be a variable integer cap and $p,q\in\mathbb Z_{>0}^k$ positive strict. The extraction row $y\in\mathbb Z^k$ may have negative entries. Put $z^u\coloneqq\prod_i z_i^{u_i}$ ($u\in\mathbb Z^k$) and $y-L\coloneqq(y_1-L,\ldots,y_k-L)$. Use the marking-first and indicator conventions of G08.
+Define the relation of two strict rows differing in length by one by
+\eqdef{G15.1}{q\prec s\quad\Longleftrightarrow\quad q\in\mathbb Z^{r-1},\ s\in\mathbb Z^r,\ s_i\le q_i\le s_{i+1}\ (1\le i<r)}
+This relation governs adjacent rows of a triangle, not equal-width transitions.
+\head{Repeated formulas}\eqdef{G08.1}{h\coloneqq n-k,\quad \ell\coloneqq m+k,\quad L\coloneqq m+n,\quad e\coloneqq k(k-1)/2.}
+\eqdef{G08.2}{D_+\coloneqq\prod_{i<j}D(z_i,z_j),\quad D_-\coloneqq\prod_{i<j}D(z_j,z_i),\quad E_+\coloneqq\prod_{i<j}E(z_i,z_j)}
+\eqdef{G08.3}{c(z)\coloneqq(1-z)(1-Qz),\qquad f(j,z)\coloneqq\begin{cases}z^2/(1-P(1-z))&j=1,\\z^j&j\ge2.\end{cases}}
+\eqdef{G08.4}{\Phi_B(p)\coloneqq\operatorname{Alt}\operatorname{ASym}\!\left[D_+E_+\prod_{i=1}^kz_i^{-B}c(z_i)f(p_i,z_i)\right]}
+\eqdef{G08.5}{A_\ell\coloneqq\sum_{1\le p_1<\cdots<p_k\le\ell}P^{[p_1=1]}Q^{[p_k=\ell]}\Phi_\ell(p).}
+\eqdef{G08.6}{z^s\coloneqq\prod_{i=1}^kz_i^{s_i},\qquad \Psi_s(z)\coloneqq\operatorname{ASym}(D_+z^s).}
+\eqdef{G08.7}{g_j(z)\coloneqq[t^j]\frac1{(1-z(1+t))(1+(1-z)t)},\qquad B_k(z)\coloneqq\det[g_{j-1}(z_i)]_{i,j=1}^k}
+
+\needspace{5\baselineskip}\subsection*{ETR -- Row transition with a moving upper wall}\hypertarget{thm-ETR}{}
+\textbf{Statement.} If $1\le p_1<\cdots<p_k\le B-1$, sum $P^{[q_1=1]}Q^{[q_k=B]}\Phi_B(q)$ over strict $q$ with $p_i\le q_i\le p_{i+1}$ ($i<k$) and $p_k\le q_k\le B$. This equals $\Lambda\Phi_{B-1}(p)$.
+
+
+{\small\textit{Uses: }\T{ECUT}}\par
+
+\textbf{Proof.} By ECUT, after dropping the upper bound and right mark one can sum independently over $q_i$. For each coordinate,
+\fiteq{
+ \sum_{j\ge a}z^j=\frac{z^a}{1-z}\ (a\ge2),\qquad
+ Pf(1,z)+\frac{z^2}{1-z}=\frac{f(1,z)}{1-z},
+ \quad
+ \frac{z^{-B}}{1-z}=v(z)^{-1}z^{-(B-1)}.
+}
+Hence the unrestricted sum is $\Lambda\Phi_{B-1}(p)$.
+In the correction restoring the upper bound, $q_{k-1}\le p_k<B$, so the portion $q_k\ge B$ is independent of the other entries. The correction in the final variable $z$ is
+\fiteq{
+ Qz^B-\sum_{j\ge B}z^j=-\frac{z^B(1-Q\bar z)}{\bar z},\qquad
+ z^{-B}c(z)\left(-\frac{z^B(1-Q\bar z)}{\bar z}\right)=-(1-Qz)(1-Q\bar z).
+}
+The factor $D(u,z)E(u,z)=(1-u\bar z)(1-uz)$ involving another variable $u$ is also reflection invariant. Thus its reflection difference in $z$ vanishes. Convert the geometric sum to a rational expression before reflecting.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EPROJ -- Coefficient projection onto a completion}\hypertarget{thm-EPROJ}{}
+\textbf{Statement.} For strict $y_1<\cdots<y_k\le L$, extract $[z^{y-L}]$ from $\Phi_L(p)/(D_+E_+\prod_i c(z_i))$. Weight the result by $U(y)$ and sum over $y$. This is the sum of $P^{r(T)}$ over completions of $p$, where $r(T)$ counts lower rows beginning with one.
+
+
+{\small\textit{Uses: }\T{EINV}, \T{ECLIP}}\par
+
+\textbf{Proof.} If any reflected term of $\Phi_L(p)$ includes $z_i\mapsto\bar z_i$, it contains $c(\bar z_i)=z_i(1-Q+Qz_i)$; the other factors and reciprocal denominators on the extraction side are regular at $z_i=0$.
+Thus $[z_i^{y_i-L}]$ ($y_i-L\le0$) vanishes.
+Divide the unreflected term by $D_+E_+\prod_i c(z_i)$ and remove $z_i^{-L}$:
+\fiteq{
+ [z^{y-L}]\frac{\Phi_L(p)}{D_+E_+\prod_i c(z_i)}
+ =[z^y]\frac{\operatorname{ASym}(D_+\prod_i f(p_i,z_i))}{D_+}.
+}
+If $p_1>1$, EINV gives $[y=p]$. The first entries of the lower rows are also $\ge p_1>1$.
+If $p_1=1$,
+\fiteq{
+ f(1,z)=\frac{z^2}{Pz-\eta}=P^{-1}\sum_{d\ge0}(\eta/P)^d z^{1-d}.
+}
+EINV also shows that the coefficient is $P^{-1}(\eta/P)^d$ if $y=(1-d,p_2,\ldots,p_k)$, and zero otherwise. At $[\eta^a]$ only $d\le a$ contributes.
+By ECLIP,
+\fiteq{
+ \sum_{d\ge0}P^{-1}(\eta/P)^d U(1-d,p_2,\ldots)
+ =\sum_{T\in\mathcal C(p)}P^{r(T)}
+}
+which yields the required completion weight.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{ECON -- Terminal completion determinant}\hypertarget{thm-ECON}{}
+\textbf{Statement.} As an origin expansion, $B_k(z)=\sum_{0\le s_1<\cdots<s_k}U(s)\Psi_s(z)$.
+
+
+{\small\textit{Uses: }\T{EPRNT}, \T{KSTAIR}, \T{ESER}}\par
+
+\textbf{Proof.} $T_k=\sum_{0\le s_1<\cdots<s_k}U(s)\Psi_s$. By $U(s)=\sum_{q\prec s}U(q)$ and EPRNT,
+\fiteq{
+ \begin{aligned}
+ \prod_j(1-z_j)T_k
+ &=\sum_q U(q)\prod_j(1-z_j)\sum_{s:q\prec s}\Psi_s
+ =\sum_q U(q)\Psi_{(0,q)}\\
+ &=\sum_{i=1}^k(-1)^{i-1}\left(\prod_{j\ne i}D(z_i,z_j)\right)T_{k-1}(z_{\hat i}).
+ \end{aligned}
+}
+In the expression $B_k=\operatorname{ASym}[D_+\prod_j(1-z_j)^{-j}]$ from KSTAIR, multiplying by $\prod_j(1-z_j)$ and choosing the first variable $z_i$ gives the same recurrence.
+Since $T_0=B_0=1$ and $\prod_j(1-z_j)$ are units, induction gives $T_k=B_k$.
+\par The term $s_k>d$ has total degree $>d$, so each coefficient is a finite sum. ESER converts the real-valued sums in the formal proof back to coefficient identities.
+Confluent form: multilinearly expand the columns of kernel $\sum_jg_j(z)t^j$. Terms with repeated $j$ columns vanish, and the terms of minimum total degree $0+\cdots+(k-1)$ are
+$\det[g_{j-1}(z_i)]\Delta(t)$. \hfill$\square$
+
+
+\section{G16 -- Paths and endpoint tail}
+
+
+Let $m,n,k\in\mathbb Z$ satisfy $m\ge0$ and $n\ge k\ge2$; take independent $P,Q$. See G01 for Magog and $M\in\mathbb Z[P,Q]$, G38 for determinants. Use parameters $a_i,H_i^0,N,D_i,D_*,c_i$ of (G09.1), expressions $A,\lambda,u_c,u_c^*,H_i$ of (G09.2)--(G09.4), and double series $B_{i,d}$ of (G09.5).
+
+Vertices are integer coordinates $(x,y)\in\mathbb Z^2$. For $i\in\{1,\ldots,k\}$ and $d\in\mathbb Z_{\ge0}$ define endpoints
+\eqdef{G16.1}{s_i\coloneqq(i-1,k+1-i),\qquad t_d\coloneqq(n,m+n+k-1-d)}
+Let $\mathcal P_i(d)$ be paths from $s_i$ to $t_d$ with steps $(1,0)$ or $(0,1)$, satisfying $1\le y\le x+m+k$ everywhere and with last step $(1,0)$.
+Horizontal edges from floor $y=1$ have weight $Q$, those from ceiling $y=x+m+k$ weight $P$, and others $1$. Path $\gamma$ has weight $\mathrm{wt}(\gamma)\in\mathbb Z[P,Q]$ equal to the product of edge weights. Define
+\eqdef{G16.2}{C_i(d)\coloneqq\sum_{\gamma\in\mathcal P_i(d)}\mathrm{wt}(\gamma)\in\mathbb Z[P,Q]}
+An empty path sum is $0$. Vertex-disjoint paths share no vertices; family weight is the product of path weights.
+Read $\operatorname{CT}$ in G09 order, comparing every mark coefficient after $P\coloneqq1+\eta$ and $Q\coloneqq1+\delta$.
+\head{Repeated formulas}\eqdef{G09.2}{\bar z\coloneqq1-z,\quad v(z)\coloneqq z(1-z),\quad\lambda(z)\coloneqq\frac1{v(z)},\quad A(z)\coloneqq\frac{(1-Pz)(1-z)}{1-2z}.}
+\eqdef{G09.3}{u_c(z)\coloneqq\sum_{t\in\{z,1-z\}}A(t)t^{-c},\qquad u_c^*(z)\coloneqq\sum_{t\in\{z,1-z\}}A(t)t^{-c}\frac{t}{1-Q+Qt}}
+\eqdef{G09.4}{H_i(z)\coloneqq\begin{cases}\lambda(z)^{k-i+1}u_{c_i}(z)&i<k,\\\lambda(z)u_{c_k}^*(z)&i=k\end{cases}}
+\eqdef{G09.1}{\begin{gathered}h\coloneqq n-k,\quad\ell\coloneqq m+k,\quad e\coloneqq k(k-1)/2,\quad N\coloneqq m+2n-2,\\ a_i\coloneqq n-i,\quad H_i^0\coloneqq m+2(i-1),\quad D_i\coloneqq m+n+i-2,\quad D_*\coloneqq D_k,\quad c_i\coloneqq m+2i-3\quad(1\le i\le k).\end{gathered}}
+\eqdef{G09.5}{[\eta^a\delta^b]B_{i,d}\coloneqq\operatorname{CT}_z[\delta^b][\eta^a]\!\left(\lambda(z)^hH_i(z)z^d/A(z)\right)}
+
+\needspace{5\baselineskip}\subsection*{EMPATH -- Magog paths and endpoint determinant}\hypertarget{thm-EMPATH}{}
+\textbf{Statement.} The Magog arrays are in weight-preserving bijection with the vertex-disjoint families of G16. In particular $M=\sum_{0\le d_1<\cdots<d_k\le D_*}\det[C_i(d_j)]$.
+
+
+{\small\textit{Uses: }\T{ELGV}}\par
+
+\textbf{Proof.} Map the Magog entry $b_{ij}$ to the starting point of a horizontal step:
+\fiteq{
+ (x_{ij},y_{ij})=(i+j-2,b_{ij}+k-i)
+}
+Since $b_{ij}\le b_{i,j+1}$, the gaps can be filled by vertical steps.
+For adjacent paths at the same horizontal coordinate $i+j-1$, the difference between the lowest height $b_{ij}+k-i$ of the upper path and the highest height $b_{i+1,j}+k-i-1$ of the lower path is
+$b_{ij}-b_{i+1,j}+1\ge1$. Thus the paths are vertex-disjoint. Conversely their vertical order cannot change without a shared vertex; positivity of the difference gives $b_{ij}\ge b_{i+1,j}$.
+The lower and upper bounds are
+\fiteq{
+ y_{ij}-1=b_{ij}+k-i-1\ge0,\qquad x_{ij}+m+k-y_{ij}=m+j+2i-2-b_{ij}\ge0 .
+}
+By $b_{ij}\le b_{1j}\le m+j$, ceiling horizontal steps are exactly $i=1,b_{1j}=m+j$, and floor horizontal steps are exactly $i=k,b_{kj}=1$.
+The inverse recovers $b_{ij}=y_{ij}-k+i$ from the horizontal-step heights, so the conditions are equivalent.
+\par Extend each path rightwards from $x=n$ with weight-one horizontal steps at its endpoint height to align $x+y$. Extension and cutting at the first $x=n$ are inverse operations. Vertex-disjoint families preserve endpoint height order, so for fixed $0\le d_1<\cdots<d_k\le D_*$ the LGV determinant (ELGV) $\det[C_i(d_j)]$ gives their total weight. Sum over endpoints.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EMCOL -- Collapse of the unrestricted endpoint tail}\hypertarget{thm-EMCOL}{}
+\textbf{Statement.} The sum of $\det[B_{i,d_j}]$ over all nonnegative strictly increasing endpoints equals the sum of $\det[C_i(d_j)]$ over physical endpoints $d_k\le D_*$, coefficient by coefficient.
+
+
+{\small\textit{Uses: }\T{EMCOEF}, \T{EWALK}, \T{BS}}\par
+
+\textbf{Proof.} By EMCOEF and EWALK,
+\fiteq{
+ B_{i,d}=C_i(d)\ (d<D_*),\quad
+ (B_{1,d},\ldots,B_{k,d})=(0,\ldots,0,B_{k,d})\ (d\ge D_*).
+}
+A minor containing at least two columns indexed at or above $D_*$ vanishes. Terms containing exactly one such column are linear in the final column, with all other columns fixed at $d<D_*$. Put $a=n-k$:
+\fiteq{
+ [\delta^j]\sum_{d\ge D_*} B_{k,d}
+ =\sum_{d\ge D_*}[z^{D_*+j-d}](1-z)^{j-a-1}
+ =[z^j](1-z)^{j-a-2}=\binom{a+1}{j}.
+}
+For $j\le a+1$ use the negative binomial expansion; for $j\ge a+2$ use the polynomial degree $j-a-2<j$.
+Hence the sum of the columns is $(0,\ldots,0,Q^{a+1})^\top=(C_i(D_*))_i$.
+Only columns satisfying $d\le D_*+j$ contribute to $[\delta^j]$, so linearity is applied to a finite sum.\hfill$\square$
+
+
+\section{G17 -- Terminal mark cancellation}
+
+
+
+Let $k\in\mathbb N$, $k\ge2$. Take independent $Q,z_1,\ldots,z_k$ in field $\mathbb Q(Q,z_1,\ldots,z_k)$. For $F_P$ temporarily adjoin $P$. Put $i,j\in\{1,\ldots,k\}$, $u_i\coloneqq1-z_i$, $v_i\coloneqq z_i(1-z_i)$, $e\coloneqq k(k-1)/2$.
+
+Use $D,E,S,C$, $\Delta$, $\mathcal R$ and $\operatorname{ASym}$ of (G05.2)--(G05.4); $F_P$ of (G05.9) and $F_0,F_1$ its value at $P=0,1$. See G01 for rows/marks and G22 for initial sums.
+
+For independent $\xi,X$ and $j\in\mathbb N$, use $g_j(X)\in\mathbb Q(X)$ and $G(z)\in\mathbb Q(z_1,\ldots,z_k)$ of (G05.8), repeated below.
+\eqdef{G17.1}{\begin{aligned}g_j(X)&\coloneqq[\xi^j]\frac1{(1-X-X\xi)(1+(1-X)\xi)},\\G(z)&\coloneqq\det[g_{j-1}(z_i)]_{i,j=1}^k.\end{aligned}}
+Coefficients are taken in formal expansion at $\xi=0$; see G39.
+
+Use $y_1,\ldots,y_k$ as a second independent list corresponding to $z_1,\ldots,z_k$, and put $\bar y_i\coloneqq1-y_i$. The expression $G(1-y)$ substitutes $1-y_i$ into all $z_i$. When $v_i$ occurs with $y$ read it as $v_i\coloneqq y_i(1-y_i)$.
+\head{Repeated formulas}\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+\eqdef{G05.8}{\begin{aligned}
+g_j(z)&\coloneqq[u^j]\frac1{(1-z(1+u))(1+(1-z)u)},\\
+K_M&\coloneqq\frac{\Delta(z)}{\prod_{i<j}E(z_i,z_j)}\prod_i\frac1{z_i(1-Pz_i)(1-z_i)^2},\\
+K_G&\coloneqq\frac{\det[g_{j-1}(z_i)]_{i,j=1}^k\prod_i v_i^{k-2}(1-Q(1-z_i))}{\prod_{i<j}E(z_i,z_j)D(z_i,z_j)D(z_j,z_i)}.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{K5 -- The terminal mark disappears after reflection}\hypertarget{thm-K5}{}
+\textbf{Statement.} For $k\ge2$, $\mathcal R[G(z)\prod_{i<j}S(z_i,z_j)\prod_i(1-Q\bar z_i)]=(-1)^e\Delta(v)F_0\prod_i(2z_i-1)/v_i^k$.
+
+
+{\small\textit{Uses: }\T{KSTAIR}, \T{ECAP}, \T{KDET}, \T{KTRI}, \T{BT}}\par
+
+\textbf{Proof.} Put $T=\mathcal R[G(z)\prod_{i<j}S(z_i,z_j)\prod_i(1-Qu_i)]$.
+The only positive strict row bounded above by $k$ is $(1,\ldots,k)$. Write the initial sum with left mark $P=1$ and right mark $Q$ as $Q\Phi$:
+\fiteq{
+ \Phi=\mathcal R\operatorname{ASym}\left[\prod_{i<j}D(y_i,y_j)E(y_i,y_j)
+ \prod_i y_i^{i-k}\bar y_i(1-Qy_i)\right].
+}
+By KSTAIR, $G(1-y)=\operatorname{ASym}[\prod_{i<j}D(y_j,y_i)\prod_i y_i^{-i}]$.
+Reversing the permutation yields sign $(-1)^e$ and powers $y_i^{i-k-1}$; also $S(1-y_i,1-y_j)=E(y_i,y_j)$.
+Under total reflection the sign of $\mathcal R$ is $(-1)^k$, and $v_i^k y_i^{i-k-1}=v_i^{k-1} y_i^{i-k}\bar y_i$, so
+\fiteq{
+ T\prod_i v_i^k=(-1)^{k+e}\Phi\prod_i v_i^{k-1}.
+}
+Apply ECAP with bound $\ell=k$ and $P=1$ and extract the initial factor using KDET:
+\fiteq{
+ Q\Phi=\mathcal R\left[\Delta(y)F_1\prod_i y_i^{2-k}\bar y_i(1-Qy_i)\right].
+}
+In KDET, $P=0,1$ both give $t=0$, and $b_0=1,b_1(v)=v$, so $F_1=F_0/\prod_i v_i$. Hence
+\fiteq{
+ Q\Phi\prod_i v_i^{k-1}
+ =F_0\mathcal R\left[\Delta(y)\prod_i\bar y_i^{k-1}(1-Qy_i)\right]
+ \overset{\mathrm{KTRI}}=F_0Q\Delta(v)\prod_i(1-2y_i).
+}
+Cancel $Q$ and substitute above to obtain $T=(-1)^e\Delta(v)F_0\prod_i(2z_i-1)/v_i^k$.
+\par Interpolation in the formal version: $\deg_Q T\le k$. At $Q=1/u_1$ half of the reflected terms vanish. After checking this node as above, variable permutations and a single reflection transport it to $Q=1/u_i$ ($1\le i\le k$) and $Q=1/z_1$. Both sides acquire the same signs, so BT gives the identity from equality at all nodes.\hfill$\square$
+
+
+\section{G18 -- Cauchy-type Pfaffian identity}
+
+
+
+Let $\mathbb F$ be a field containing $\mathbb Q$. Matrix size $n\in\mathbb N$, independent $x_1,\ldots,x_n$ over $\mathbb F$. Index $i,j$ ranges over $1,\ldots,n$. For each $i$ choose $a_i,b_i,c_i,d_i\in\mathbb F$ and put
+\eqdef{G18.1}{\begin{aligned}A_i&\coloneqq(a_i,b_i),\qquad B_i\coloneqq(c_i,d_i),\\{}[A_i,A_j]&\coloneqq a_ib_j-b_ia_j,\qquad p\coloneqq\lfloor n/2\rfloor,\qquad q\coloneqq n-p.\end{aligned}}
+Define $[B_i,B_j]$ analogously. If required take $a_i,b_i,c_i,d_i$ independent in the coefficient field.
+
+Define polynomial $U(A),U(B)\in\mathbb F[x_1,\ldots,x_n]$ by
+\eqdef{G18.2}{\begin{aligned}U(A)&\coloneqq\det\left[a_ix_i^j\ (0\le j<p)\ \middle|\ b_ix_i^j\ (0\le j<q)\right]_{i=1}^n,\\U(B)&\coloneqq\det\left[c_ix_i^j\ (0\le j<p)\ \middle|\ d_ix_i^j\ (0\le j<q)\right]_{i=1}^n.\end{aligned}}
+Each bracket is an $n\times n$ matrix with rows $i$ and block column index $j$. Define skew matrix $W\in\mathbb F(x_1,\ldots,x_n)^{n\times n}$ and polynomial $\Delta(x)$ by
+\eqdef{G18.3}{\begin{aligned}W_{ij}&\coloneqq\frac{[A_i,A_j][B_i,B_j]}{x_j-x_i}\ (i\ne j),\qquad W_{ii}\coloneqq0,\\\Delta(x)&\coloneqq\prod_{i<j}(x_j-x_i).\end{aligned}}
+the displayed formulas.
+
+See G38. For $\gamma=(\gamma_i)_{i=1}^n\in\mathbb F(x_1,\ldots,x_n)^n$, $\operatorname{Pf}[W;\gamma]$ denotes $\operatorname{Pf}W$ in even size $n$; in odd size $n$ append column $\gamma$ to give an $(n+1)\times(n+1)$ skew matrix and take its Pfaffian. Specifically $W_{i*}\coloneqq\gamma_i$, $W_{*i}\coloneqq-\gamma_i$ and $W_{**}\coloneqq0$. The auxiliary column of $\operatorname{Pf}[W;b_id_i]$ is $(b_1d_1,\ldots,b_nd_n)$. Empty determinants, Pfaffians and products equal $1$.
+
+\needspace{5\baselineskip}\subsection*{KPROD -- Two-list Cauchy-type identity}\hypertarget{thm-KPROD}{}
+\textbf{Statement.} For even $n$, $\Delta(x)\operatorname{Pf}W=U(A)U(B)$. For odd $n$, replace the Pfaffian by $\operatorname{Pf}[W;b_id_i]$.
+
+
+{\small\textit{Uses: }\T{KIOTZ}, \T{BD}, \T{BP}}\par
+
+\textbf{Proof.} For even $n$ use KIOTZ. For $n=2p+1$ append $x_*=X$ and $A_*=B_*=(1,0)$ to apply the even case.
+\fiteq{
+ W_{i*}=\frac{b_id_i}{X-x_i},\quad
+ \lim_{X\to\infty}X^{-(2p+1)}\Delta(x,X)=\Delta(x),\quad
+ \lim_{X\to\infty}X\operatorname{Pf}W'=\operatorname{Pf}[W;b_id_i].
+}
+The last row of both determinants is $(1,X,\ldots,X^p\mid0,\ldots,0)$.
+The coefficient of $X^p$ is the cofactor obtained by removing column $p+1$ and the final row (sign $(-1)^{2p+2+p+1}$), so
+$\lim X^{-2p}U'(A)U'(B)=U(A)U(B)$. 
+Divide the even identity by $X^{2p}$ and take the limit to obtain the odd identity.\hfill$\square$
+
+
+\section{G19 -- Exact rational differentials}
+
+
+Use exactness and residues as in G11. Let $r\in\mathbb N$, independent $x,y_1,\ldots,y_r$ in field $K\coloneqq\mathbb Q(y_1,\ldots,y_r)$. For $r=0$ use $K=\mathbb Q$ and the empty sum of $y$ derivatives equal to $0$. Take $f\in K(x)$ and abbreviate $y\coloneqq(y_1,\ldots,y_r)$.
+\eqdef{G19.1}{R_xf\coloneqq f(1-x,y),\qquad r_t\coloneqq\operatorname{res}_{x=t}f\in K\quad(t\in K),\qquad
+r_\infty\coloneqq\operatorname{res}_{x=\infty}f\in K}
+A finite pole $t$ may depend on the other coordinates $y_i$ rationally. Treat $t\in K$ as constant in $x$ during residue extraction; differentiation in $y_i$ differentiates that dependence.
+
+Exactness in $y$ means existence of $H_i\in K$ ($1\le i\le r$) with $\sum_i\partial_{y_i}H_i$. Exactness in $x,y$ means $\partial_xH_x+\sum_i\partial_{y_i}H_i$ using $H_x,H_1,\ldots,H_r\in K(x)$. Hold all other independent variables fixed in a partial derivative.
+
+\needspace{5\baselineskip}\subsection*{R10 -- Lifting a moving denominator}\hypertarget{thm-R10}{}
+\textbf{Statement.} Let $f\in K(x)$ have split denominator and zero infinity residue. If each non-endpoint residue is exact in the other variables, $f-R_xf$ is exact in all variables.
+
+
+{\small\textit{Uses: }\T{BR}}\par
+
+\textbf{Proof.} Write the partial fraction decomposition $f=p(x)+\sum_t\sum_{d\ge1}r_{t,d}(x-t)^{-d}$ and put $r_t=r_{t,1}$.
+The polynomial and the terms with $d\ge2$ are derivatives in $x$ (primitive $r_{t,d}(x-t)^{1-d}/(1-d)$). The same is true after reflection. Hence modulo $\partial_xK(x)$,
+\fiteq{
+ f-R_xf\equiv\sum_t\frac{r_t+r_{1-t}}{x-t}.
+}
+Adjoin $0,1,1-t$ to the pole set, assigning residue zero to absent poles. By $r_\infty=0$,
+$r_0+r_1=-\sum_{t\ne0,1}r_t$. By hypothesis all numerators $r_t+r_{1-t}$ can be written as $\sum_i\partial_{y_i}H_{ti}$.
+\fiteq{
+ \frac{\partial_{y_i}H_{ti}}{x-t}
+ =\partial_{y_i}\left(\frac{H_{ti}}{x-t}\right)
+ +\partial_x\left(\frac{H_{ti}\partial_{y_i}t}{x-t}\right).
+}
+Summing over all $t,i$ shows $f-R_xf$ is exact.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R11 -- Iterated residues annihilate exact forms}\hypertarget{thm-R11}{}
+\textbf{Statement.} At fixed centers in $\{0,1\}$ in any fixed order, an iterated residue of a sum of rational partial derivatives is zero.
+
+
+{\small\textit{Uses: }\T{BEX}, \T{BS}, \T{BR}}\par
+
+\textbf{Proof.} Consider the iterated residue of $\partial_iH$. At the fixed center $d_j$ with $j\ne i$,
+write $H(z_j=d_j+u)=u^{-s}A(u)/B(u)$ with $B(0)\ne0$.
+\fiteq{
+ \partial_i(B^{-1})=-B^{-2}\partial_iB,\qquad
+ \operatorname{res}_{z_j=d_j}\partial_iH
+ =\partial_i\operatorname{res}_{z_j=d_j}H\quad(\mathrm{BEX}).
+}
+Hence the residues preceding $i$ in the order can be moved inside $\partial_i$.
+Write $z_i=d_i+u$ and obtain $\sum_n c_nu^n$:
+$[u^{-1}]\partial_i(\sum_n c_nu^n)=0c_0=0$. 
+The remaining residues also vanish. Sum over each $i$. No interchange of the residue operations is required.\hfill$\square$
+
+
+\section{G20 -- Poles, primitives and infinity}
+
+
+Let $m,h\in\mathbb N$, $k\ge2$, $n\coloneqq k+h$, $\ell\coloneqq m+k$. Take $P,Q,x,y,s_1,\ldots,s_{k-2}$ independent and put $K\coloneqq\mathbb Q(s_1,\ldots,s_{k-2})$, and for $k=2$ put $K=\mathbb Q$. Set $a,b\in\mathbb N$ and extract marks with $[a,b]$ of (G12.1).
+Use $F_r$ of (G12.3), $B,U$ of (G12.4), $T_c$ of (G12.5). Read list $(z_1,\ldots,z_k)$ as $(x,y,s_1,\ldots,s_{k-2})$. At width $k$ abbreviate $F\coloneqq F_k$, $q\coloneqq\lfloor k/2\rfloor$, $d\coloneqq k-q$. Use $Z$, $g_j$, $v(z)$, $b_P$ of G12.
+
+Fix $c\in\{1,2,3\}$ and take $X$ independent of $y$. Put $B_x(X,y)\coloneqq\frac{\partial B}{\partial X}(X,y)\in\mathbb Q[X,y]$ and define $S_c\in\mathbb Q(y)$ and $r_c\in K(y)$ by
+\eqdef{G20.1}{S_c(y)\coloneqq\frac1{B_x(T_c(y),y)},\qquad
+r_c(y)\coloneqq\operatorname{res}_{x=T_c(y)}[a,b]U}
+Notation $r_c$ suppresses fixed $m,h,k,a,b$. The expression $S_c$ multiplies the residue at a simple zero of $B$. R8 gives three values of $S_c$ and the substitution formula for $r_c$.
+
+See G40 for residues, regularity and units. Take coefficient field $L$, indeterminate $e$ over $L$ and $j\in\mathbb Z$. For $A\in L(e)$ define
+\eqdef{G20.2}{A=O(e^j)\quad\Longleftrightarrow\quad e^{-j}A\text{ is regular at }e=0\text{}}
+This specifies the order of a zero or pole. At $O(x^j)$ of $x\to\infty$ substitute $e=1/x$ and read $O(e^{-j})$. With marks, for $A_0,B_0$ in $K[e,\eta,\delta]$, joint-origin regularity means a representation with $e^{-j}A=A_0/B_0$ and $B_0(0,0,0)\ne0$.
+\head{Repeated formulas}\eqdef{G12.1}{[a,b]A\coloneqq[\delta^b]\bigl([\eta^a]A(1+\eta,1+\delta,z_1,\ldots,z_k)\bigr)}
+\eqdef{G12.3}{F_r(u_1,\ldots,u_r)\coloneqq
+\frac{(-1)^{q_r(q_r-1)/2}\prod_{i=1}^r u_i^{r-2}}
+{\Delta_r(u)\prod_{i=1}^r b_P(u_i)}
+\det\Big[(1-tu_i^2)J(u_i)^j\ (0\le j<q_r)\ \big|\ u_iJ(u_i)^j\ (0\le j<d_r)\Big]}
+\eqdef{G12.4}{B(x,y)\coloneqq(1-xy)(1-x+xy)(1-y+xy),\qquad
+U\coloneqq\frac{\Lambda^{h+1}F_k(v(z_1),\ldots,v(z_k))Z\det[g_{j-1}(z_i)]_{i,j=1}^k}
+{\prod_{i=1}^k(1-Qz_i)\prod_{i<j}B(z_i,z_j)}}
+\eqdef{G12.5}{T_1(y)\coloneqq\frac1y,\qquad T_2(y)\coloneqq1-\frac1y,\qquad
+T_3(y)\coloneqq\frac1{1-y}\qquad\bigl(T_c\in\mathbb Q(y),\ c\in\{1,2,3\}\bigr)}
+
+\needspace{5\baselineskip}\subsection*{R8 -- Three rational substitutions}\hypertarget{thm-R8}{}
+\textbf{Statement.} The possible moving poles $x=T_c(y)$ are at most simple. Their residues are obtained by evaluating $BU$ there, extracting $[a,b]$, and multiplying by $S_c=1/B_x(T_c(y),y)$. The three values of $S_c$ are displayed in the proof. All other finite poles are endpoints or other partners' moving poles.
+
+
+{\small\textit{Uses: }\T{R20}, \T{BS}, \T{BR}}\par
+
+\textbf{Proof.} \fiteq{
+ B(x,y)=y^2(1-y)\prod_{c=1}^3(x-T_c(y)),\qquad
+ S_c=\frac1{y^2(1-y)\prod_{d\ne c}(T_c-T_d)} .
+}
+Substitute $T_1=1/y,T_2=1-1/y,T_3=1/(1-y)$ to get the displayed $S_c$.
+Apart from the denominator of $F_k=N/\prod_i b_P(v_i)$ supplied by R20, the denominator of $U$ in $x$ consists only of $x,1-x,1-Qx$ and products of $B(x,s)$. Since $b_1(v)=v$ and $1-Qx|_{Q=1}=1-x$, after extracting the marking coefficients the one-body poles are $0,1$.
+$B(x,s)|_{x=T_c(y)}\ne0$ (with $s,y$ independent). Substitution of $T_c$ in $BU$ commutes with marking-coefficient extraction because each denominator has nonzero constant term after substitution. Thus
+\fiteq{
+ r_c=\left.[a,b](BU)\right|_{x=T_c(y)}S_c.
+}
+The same holds for every other partner.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R9 -- Rational primitives for the moving residues}\hypertarget{thm-R9}{}
+\textbf{Statement.} For $b\le h$, every $r_c(y)=\operatorname{res}_{x=T_c(y)}[a,b]U$ has a rational primitive in $K(y)$.
+
+
+{\small\textit{Uses: }\T{R17}, \T{R18}, \T{R19}, \T{BR}}\par
+
+\textbf{Proof.} R17 gives $r_c\in K[y,y^{-1},(1-y)^{-1}]$. R18 gives regularity at $e=y$ ($c=1,2$) or $e=1-y$ ($c=3$), and R19 gives $\operatorname{res}_{\infty}r_c=0$.
+\fiteq{
+ \operatorname{res}_0r_c+\operatorname{res}_1r_c=-\operatorname{res}_\infty r_c=0.
+}
+Since one is zero, both are zero. The partial fraction decomposition is therefore
+\fiteq{
+ r_c=p(y)+\sum_{d\ge2}\alpha_d y^{-d}+\sum_{d\ge2}\beta_d(y-1)^{-d},\qquad
+ H_c=\int p(y)\,dy+\sum_{d\ge2}\frac{\alpha_d y^{1-d}+\beta_d(y-1)^{1-d}}{1-d}\in K(y).
+}
+$H'_c=r_c$. \hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R12 -- The one-coordinate infinity bound}\hypertarget{thm-R12}{}
+\textbf{Statement.} For $a,b\ge0$, $[a,b]U=O(x^{-\ell-2h-1})$ as $x\to\infty$ with all partners fixed, hence its infinity residue vanishes.
+
+
+{\small\textit{Uses: }\T{R27}, \T{KDET}, \T{BD}, \T{BS}, \T{BR}}\par
+
+\textbf{Proof.} Let $\deg_x$ denote degree at infinity (numerator degree minus denominator degree). The expression $v(x)$ has degree two.
+View the determinant for F in $u=v(x)$. We have $\deg_u J(u)=1$; the first block column degrees are at most $q+1$, and the second block satisfies $d\le q+1$. Therefore
+\fiteq{
+ \deg_xF\le2((q+1)+(k-2)-(k-1)-1)=2(q-1)\le k-2.
+}
+The formal proof obtains the same estimate from the Pfaffian formula R27.
+Each term of $Z$ contains $x^{2-\ell}(1-Px)(1-Qx)$ and $k-1$ differences, giving $\deg_x Z\le k+3-\ell$.
+\fiteq{
+ (1-v(x))g_j(x)=(x/(1-x))^{j+1}-(-(1-x))^{j+1}
+ \quad\Longrightarrow\quad \deg_x g_j\le j-1.
+}
+Hence $\deg_x\det[g_{j-1}(z_i)]\le k-2$.
+We have $\deg_x\Lambda^{h+1}=-2h-2$, $\deg_x(1-Qx)^{-1}=-1$ and $\deg_x B(x,s)^{-1}=-3$. Adding the bounds gives
+\fiteq{
+ (k-2)+(k+3-\ell)+(k-2)-2h-2-1-3(k-1)=-\ell-2h-1 .
+}
+Put $e=1/x$. After factoring the leading power of $e$ from each denominator, its value at $(e,P-1,Q-1)=(0,0,0)$ is nonzero (e.g. $e^2b_P(v(1/e))|_{e=0}=-P^2$, $e(1-Q/e)|_{e=0}=-Q$; the two-body leading coefficients are also nonzero).
+Consequently $[a,b]U=O(e^{\ell+2h+1})$. The function $-e^{-2}[a,b]U(1/e)$ is regular, so the residue at infinity vanishes.\hfill$\square$
+
+
+\section{G21 -- Magog edge residues}
+
+
+Let $m,h\in\mathbb N$, $k\ge2$, $n\coloneqq k+h$, $\ell\coloneqq m+k$. Take independent $P,Q,z_1,\ldots,z_k$, using $z$ in one coordinate and $x,y$ in two. Put $i\in\{1,\ldots,k\}$, $a,b,j\in\mathbb N$, $u,v\in\mathbb Z$. Use $A(z),a_i,p_i,c_i(z)$ of (G13.1), $f_i(z)\in\mathbb Q(P,Q,z)$ of (G13.2), $T\in\mathbb Z$, $M_u(z)\in\mathbb Q(z)$ and edge $S(x,y)\in\mathbb Q(x,y)$ of (G13.3). With arguments $v(z)$ is the polynomial (G05.2); subscript $v$ is integer. Let $[a,j]$ be $J_{aj}$ of (G05.5).
+
+Use $\Lambda,\Delta$ of (G05.2), $b_Q$ and $Z\coloneqq Z_\ell$ of (G05.7), alternation $\mathcal R$ of (G05.4). For doubly indexed $\det[f_i(z_j)]$ use $1\le i,j\le k$. See G40.
+
+For R13 define the auxiliary row $H_i(z)\in\mathbb Q(P,Q,z)$ and determinant sign exponent by
+\eqdef{G21.1}{H_i(z)\coloneqq v(z)^{h+1}A(z)f_i(z),\qquad e\coloneqq\binom{k}{2}}
+Take branch $t_j\in\{z_j,1-z_j\}$ in column $j$ and put $r_j\coloneqq(1-t_j)/t_j\in\mathbb Q(z_j)$.
+
+For R14 use $A_0\coloneqq n-i\in\mathbb N$, $D_0\coloneqq m+n+i-2\in\mathbb N$ and $w\coloneqq z/(1-z)\in\mathbb Q(z)$. In extracting $\eta^{d+1}$ coefficients, $d$ is nonnegative.
+
+For R15 define rational expressions and integers by
+\eqdef{G21.2}{E_{uv}(y)\coloneqq\frac{1-y^2}{y^2}M_u(1/y)M_v(y)\in\mathbb Q(y),\qquad
+ L\coloneqq-T+v-2\in\mathbb Z,\quad C\coloneqq2T-u-v\in\mathbb Z}
+The exponents $L,C$ are local to that proof. At infinity in R15 alone use $e\coloneqq1/y$ and $O(e^j)$ in the sense of (G20.2). The expression $E_{vu}$ exchanges $u,v$ of (G21.2).
+\head{Repeated formulas}\eqdef{G13.1}{A(z)\coloneqq\frac{(1-Pz)(1-z)}{1-2z},\qquad
+ a_i\coloneqq n-i\in\mathbb N,\quad p_i\coloneqq m+2i-3\in\mathbb Z,\qquad
+ c_i(z)\coloneqq\begin{cases}1&i<k,\\ z/(1-Q+Qz)&i=k\end{cases}}
+\eqdef{G13.2}{f_i(z)\coloneqq v(z)^{-a_i-2}\left(z^{-p_i}c_i(z)+\frac{A(1-z)}{A(z)}(1-z)^{-p_i}c_i(1-z)\right)
+\in\mathbb Q(P,Q,z)}
+\eqdef{G13.3}{T\coloneqq-m-2n-1\in\mathbb Z,\qquad M_u(z)\coloneqq z^u(1-z)^{T-u}\in\mathbb Q(z),\qquad
+S(x,y)\coloneqq\frac{y-x}{1-xy}\in\mathbb Q(x,y)}
+\eqdef{G05.7}{\begin{aligned}
+b_U(v)&\coloneqq1-U+U^2v,\\
+Z_\ell&\coloneqq\mathcal R\!\left[\Delta(z)\prod_i z_i^{2-\ell}(1-Pz_i)(1-Qz_i)\right],\\
+I&\coloneqq\Lambda^{n-1}Z_\ell\big/\prod_i b_Q(v_i).
+\end{aligned}}
+\eqdef{G20.2}{A=O(e^j)\quad\Longleftrightarrow\quad e^{-j}A\text{ is regular at }e=0\text{}}
+
+\needspace{5\baselineskip}\subsection*{R13 -- Magog row factorization}\hypertarget{thm-R13}{}
+\textbf{Statement.} $\det[f_i(z_j)]=(-1)^e\Lambda^{n-1}Z/\prod_j(b_Q(v_j)z_j(1-Pz_j)\bar z_j^2)$.
+
+
+{\small\textit{Uses: }\T{BD}}\par
+
+\textbf{Proof.} $H_i(z)=v(z)^{h+1}A(z)f_i(z)$. The row definitions give $h+1-a_i-2=-(k-i+1)$. In each column choose $t_j=z_j$ or $1-z_j$ and put $r_j=(1-t_j)/t_j$. Extract $v_j^{-k}A(t_j)t_j^{1-m}$ from the branch. The rows become $r_j^{i-1}$, except the last, which is $r_j^{k-1}/(1+(1-Q)r_j)$. Multiply each column by $1+(1-Q)r_j$ and subtract $(1-Q)$ times the adjacent row successively from the bottom, obtaining a Vandermonde matrix. Restore $r_j-r_i=-(t_j-t_i)/(t_it_j)$ and $1/(1+(1-Q)r_j)=t_j/(1-Q+Qt_j)$ and count the reflection signs:
+\fiteq{
+ \det H=(-1)^e\frac{\Lambda^k}{\prod_j(1-2z_j)}
+ \mathcal R\left[\Delta(z)\prod_j\frac{(1-Pz_j)(1-z_j)z_j^{3-\ell}}{1-Q(1-z_j)}\right].
+}
+The ratio to the expression reflected in $Z$ is $\prod_j v_j/b_Q(v_j)$, which is reflection invariant. Thus
+\fiteq{
+ \det[f_i(z_j)]=\prod_j\frac{v_j^{-h-1}}{A(z_j)}\det H
+ =\frac{(-1)^e\Lambda^{n-1} Z}{\prod_j b_Q(v_j)z_j(1-Pz_j)(1-z_j)^2}.
+}\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R14 -- Exponents in the marked row}\hypertarget{thm-R14}{}
+\textbf{Statement.} The coefficient $[a,j]f_i$ is an integer linear combination of $M_u$ of total exponent $T=-m-2n-1$, with $u\ge1-m-n-i-j$.
+
+
+{\small\textit{Uses: }\T{BS}}\par
+
+\textbf{Proof.} Put $w=z/(1-z)$, $A_0=n-i$ and $D_0=m+n+i-2$. Direct calculation gives
+\fiteq{
+ \frac{A(1-z)}{A(z)}=w\frac{\eta-w}{1-\eta w},
+ \quad c_k(z)=(1-\delta/w)^{-1},\quad c_k(1-z)=(1-\delta w)^{-1}.
+}
+If $i<k,j>0$ then $[\delta^j]f_i=0$. Otherwise, by $-2A_0-4-p_i=T$,
+\fiteq{
+ [\delta^j]f_i=M_{-D_0-1-j}+M_{-A_0-1+j}\frac{\eta-w}{1-\eta w}.
+}
+The $[\eta^0]$ coefficient of the latter fraction is $-w$, and $[\eta^{d+1}]$ is $w^d-w^{d+2}$.
+By $w^e M_u=M_{u+e}$ and $D_0-A_0=m+2i-2\ge0$, every exponent satisfies
+$u\ge-D_0-1-j=1-m-n-i-j$. The marking denominators are units at the origin, so the coefficient extraction order can also be exchanged.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R15 -- Reciprocal moving-pole cancellation}\hypertarget{thm-R15}{}
+\textbf{Statement.} With the bounds in R7, the residue of the edge density at $x=1/y$ has zero residues at $y=0,1$. Its original density also has zero $x$-residue at infinity.
+
+
+{\small\textit{Uses: }\T{BR}, \T{BS}}\par
+
+\textbf{Proof.} By $1-xy=-y(x-1/y)$,
+\fiteq{
+ E_{uv}(y)=\operatorname{res}_{x=1/y}M_u(x)M_v(y)S(x,y)
+ =\frac{1-y^2}{y^2}M_u(1/y)M_v(y)
+ =(-1)^{T-u}(y^L-y^{L+2})(1-y)^C.
+}
+Here $L=-T+v-2,C=2T-u-v$. By hypothesis $L\ge n-k-b\ge0$ and $L+2+C=T-u\le-2$.
+Hence regularity at $y=0$. At $y=1$ set $q=1-y$, and for each $d=L,L+2$,
+\fiteq{
+ y^d(1-y)^C=\sum_{j=0}^{d}(-1)^j\binom dj q^{C+j},
+ \qquad C+j\le C+d\le-2.
+}
+Thus no coefficient of $q^{-1}$ occurs. Alternatively, $-e^{-2}E_{uv}(1/e)=E_{vu}(e)$ and the above estimate at zero give zero residue at infinity, so the residue sum kills the residue at $y=1$.
+At $x\to\infty$ we have $S(x,y)=O(1)$, $M_u(x)=O(x^T)$ and $T\le-2$; the original fraction also has zero residue at infinity.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R16 -- Polynomial after the first zero-center residue}\hypertarget{thm-R16}{}
+\textbf{Statement.} With the bounds in R7, $\operatorname{res}_{x=0}M_u(x)S(x,y)$ is a polynomial of degree at most $\max(0,-u)$. Its product with $M_v(y)$ has endpoint residues summing to zero.
+
+
+{\small\textit{Uses: }\T{BS}, \T{BR}}\par
+
+\textbf{Proof.} Using $S(x,y)=(y-x)\sum_{d\ge0}x^dy^d$,
+\fiteq{
+ \begin{aligned}
+ p(y):=\operatorname{res}_{x=0}M_u(x)S(x,y)
+ &=\sum_{d=0}^{-1-u}y^{d+1}[x^{-1-u-d}](1-x)^{T-u}\\
+ &\quad-\sum_{d=0}^{-2-u}y^d[x^{-2-u-d}](1-x)^{T-u}.
+ \end{aligned}
+}
+A sum with a negative upper bound is empty. Thus $\deg p\le\max(0,-u)$.
+The finite poles of $p(y)M_v(y)$ are only $0,1$, and its degree at infinity is
+$T+\max(0,-u)\le-2$ ($u\ge1-m-n-k-b$, $b\le n-k$) . 
+The residue sum gives $\operatorname{res}_0(pM_v)+\operatorname{res}_1(pM_v)=0$.\hfill$\square$
+
+
+\section{G22 -- Initial row Pfaffian}
+
+
+Let $m,k\in\mathbb Z$ satisfy $m\ge0$, $k\ge2$ and put $\ell\coloneqq m+k$. Take $P,Q,z_1,\ldots,z_k$ independent over $\mathbb Q$. Use $D,E,S,C$ and $\operatorname{Alt},\operatorname{ASym}$ of common notation and Pfaffians of G38.
+Use initial-row rational expression $c(z),f(j,z)$ from (G08.3), and
+\eqdef{G22.1}{\begin{aligned}\Phi_\ell(p)&\coloneqq\operatorname{Alt}\operatorname{ASym}\!\left[\prod_{i<j}D(z_i,z_j)E(z_i,z_j)\prod_i z_i^{-\ell}c(z_i)f(p_i,z_i)\right],\\ A_\ell&\coloneqq\sum_{1\le p_1<\cdots<p_k\le\ell}P^{[p_1=1]}Q^{[p_k=\ell]}\Phi_\ell(p).\end{aligned}}
+These are (G08.4) and (G08.5). Indicator $[\mathcal P]$ takes $1,0$ according to truth of $\mathcal P$.
+Let $I\subseteq\{1,\ldots,k\}$ be an ordered index set. For $i,j\in I$ define skew entries and vertex expressions by
+\eqdef{G22.2}{K_{ii}\coloneqq0,\quad K_{ij}\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\ (i\ne j),\qquad d_i\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\in I\setminus\{i\}}\frac{D(z_i,z_j)}{S(z_i,z_j)}}
+The expression $d_i$ depends on fixed $I$.
+When $|I|$ is even set $\widehat K_I\coloneqq(K_{ij})_{i,j\in I}$. When odd append $*$ to $I$ and let $\widehat K_I$ be the skew matrix with $\widehat K_{i*}\coloneqq1$, $\widehat K_{*i}\coloneqq-1$ and $\widehat K_{**}\coloneqq0$.
+\eqdef{G22.3}{V(I)\coloneqq\operatorname{Pf}\widehat K_I,\qquad V(\varnothing)\coloneqq1.}
+For marked matrix $K^P$ use $K^P_{ij}\coloneqq K_{ij}+d_i-d_j$ when even. When odd use $K$ on $I$ and column $K^P_{i*}\coloneqq1+d_i$ with negative auxiliary row. ECAP uses $I\coloneqq\{1,\ldots,k\}$.
+\head{Repeated formulas}\eqdef{G08.3}{c(z)\coloneqq(1-z)(1-Qz),\qquad f(j,z)\coloneqq\begin{cases}z^2/(1-P(1-z))&j=1,\\z^j&j\ge2.\end{cases}}
+\eqdef{G08.4}{\Phi_B(p)\coloneqq\operatorname{Alt}\operatorname{ASym}\!\left[D_+E_+\prod_{i=1}^kz_i^{-B}c(z_i)f(p_i,z_i)\right]}
+\eqdef{G08.5}{A_\ell\coloneqq\sum_{1\le p_1<\cdots<p_k\le\ell}P^{[p_1=1]}Q^{[p_k=\ell]}\Phi_\ell(p).}
+
+\needspace{5\baselineskip}\subsection*{ECAP -- Capped initial row and marked Pfaffian}\hypertarget{thm-ECAP}{}
+\textbf{Statement.} $A_\ell=\operatorname{Alt}[\prod_i z_i^{2-\ell}(1-Qz_i)\prod_{i<j}C(z_i,z_j)\operatorname{Pf}K_P]$.
+
+
+{\small\textit{Uses: }\T{EFH}, \T{ETAIL}, \T{EPFUP}}\par
+
+\textbf{Proof.} Partition unrestricted strict positive rows without right-end marks by the number $b$ of trailing entries satisfying $p_i\ge\ell$.
+For $b=0$ we have the same finite sum. For $b=1$ the correction in the last variable $z$ is
+\fiteq{
+ Qz^\ell-\frac{z^\ell}{1-z},\qquad
+ z^{-\ell}c(z)\left(Qz^\ell-\frac{z^\ell}{1-z}\right)=-(1-Qz)(1-Q\bar z)
+}
+and together with the factors $D(u,z)E(u,z)=(1-u\bar z)(1-uz)$ involving the other variables it is invariant under $z\leftrightarrow\bar z$. Its reflection difference vanishes.
+For $b\ge2$ subtract $\ell$ from the trailing indices, obtaining $0\le q_1<\cdots<q_b$. Fix the prefix and sum over permutations of the suffix to obtain $U_I$ from EFH. Cross factors between prefix and suffix are invariant under each suffix reflection. With EFH, the suffix part becomes
+\fiteq{
+ \prod_{i\in I}(1-Qz_i)\prod_{i<j\in I} C_{ij}V(I)=T_b,
+ \qquad\operatorname{Alt}_I T_b=0\quad(\mathrm{ETAIL}).
+}
+Thus it suffices to compute the unrestricted initial sum. For the contribution $p_1\ge2$, subtract two from every exponent and apply EFH:
+$L V(I)$ ($L=\prod_i z_i^{2-\ell}(1-Qz_i)\prod_{i<j}C_{ij}$) . 
+For $p_1=1$, fix the first label $i$, and use $Pf(1,z_i)$ and EFH on the remaining variables.
+The ratio to the common factor $L$ is
+\fiteq{
+ \epsilon_i\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)}V(I\setminus i)=\epsilon_i d_i V(I\setminus i).
+}
+Hence $A_\ell=\operatorname{Alt}[L(V(I)+\sum_i\epsilon_i d_iV(I\setminus i))]$.
+By EPFUP the bracket is $\operatorname{Pf}K_P$ (even: $K_{ij}+d_i-d_j$; odd: auxiliary column $1+d_i$).\hfill$\square$
+
+
+\section{G23 -- Strict row inversion and completion}
+
+
+Let $p,y,s\in\mathbb Z^k$ be strict. Relation $q\prec s$ means length difference one and $s_i\le q_i\le s_{i+1}$; $U(s)$ counts completions. Set $D_+=\prod_{i<j}D(z_i,z_j)$, $z^p=\prod_i z_i^{p_i}$, $\Psi_p=\operatorname{ASym}(D_+z^p)$ and $P=1+\eta$. In EINV, $D(x,y)=1-x+cxy$; $\operatorname{ASym}_B$ antisymmetrizes only subset $B$. Set $B_k=\det[g_{j-1}(z_i)]$, $g_j(z)=[u^j]((1-z-zu)(1+(1-z)u))^{-1}$.
+
+\needspace{5\baselineskip}\subsection*{EINV -- Strict-row coefficient orthogonality}\hypertarget{thm-EINV}{}
+\textbf{Statement.} For strict integer rows $p,y$ of length $k$, $[z^y](\Psi_p/D_+)=[y=p]$.
+
+
+{\small\textit{Uses: }\T{EVAN}, \T{BD}}\par
+
+\textbf{Proof.} Let $c$ be independent and $D(x,y)=1-x+cxy$. Group permutations according to the position $r$ of $X=z_k$.
+In the group $r=k$ all factors $D$ involving $X$ cancel:
+\fiteq{
+ [z^y]\frac{\Psi_p}{D_+}\Big|_{r=k}
+ =[y_k=p_k][z_1^{y_1}\cdots z_{k-1}^{y_{k-1}}]\frac{\Psi_{p_{<k}}}{D_+(z_{<k})}.
+}
+Let $r<k$. Write $B$ for the labels following $X$ and put $s=|B|$. Fix their prefix order before $X$ and sum over permutations of $B$. The factors depending on $X$ are
+\fiteq{
+ X^{p_r}\prod_{j\in B}\frac{1-X+cXz_j}{1-z_j+cXz_j}.
+}
+The numerator depending on the order within $B$ is $\operatorname{ASym}_B[\prod_{a<b}D(z_{j_a},z_{j_b})\prod_{a=1}^s z_{j_a}^{p_{r+a}}]$.
+Since $p_{r+a}\ge p_r+1$, it equals
+$\bigl(\prod_{j\in B}z_j^{p_r+1}\bigr)\Delta(z_B)F_B(z_B)$ (where $F_B$ is polynomial). Divisibility by the differences follows from alternation.
+The other factors independent of $X$ are prefix Laurent monomials and inverse denominators that are units at the origin, introducing no negative powers in variables from $B$.
+\fiteq{
+ \begin{array}{c|l}
+ y_k<p_r&\text{lowest power of }X\text{ is }p_r\\
+ y_k=p_r&\forall j\in B:\ \text{lowest power of }z_j\text{ is }p_r+1>y_j\\
+ y_k>p_r&d=y_k-p_r-1;\ \text{each term has some }z_j^d\ (j\in B)\text{ by EVAN}.
+ \end{array}
+}
+In the last case the lowest power of this $z_j$ is $p_r+1+d=y_k>y_j$. Thus every group $r<k$ has zero coefficient.
+The coefficient for the empty row is one. Induction gives $[z^y](\Psi_p/D_+)=[y=p]$. Translating both rows by the same integer cancels symmetric monomial factors, so negative exponents are allowed.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{ECLIP -- Fiber size under clipping at one}\hypertarget{thm-ECLIP}{}
+\textbf{Statement.} For $p=(1,p_2,\ldots,p_k)$ and $d\ge0$, $U(1-d,p_2,\ldots,p_k)=\sum_T\binom{d+r(T)}{r(T)}$, where $T$ ranges over completions of $p$ and $r(T)$ counts lower rows beginning with one.
+
+
+{\small\textit{Uses: }\T{BS}}\par
+
+\textbf{Proof.} Apply $x\mapsto\max(1,x)$ to every cell. Since the second and later entries are at least the second top entry $p_2\ge2$, only the first entries change. Interlacing and strictness are preserved.
+If the image $T$ has $r=r(T)$ lower rows beginning with 1, the preimages are
+\fiteq{
+ \{(u_1,\ldots,u_r):1-d\le u_1\le\cdots\le u_r\le1\}
+ \longleftrightarrow\{(m_0,\ldots,m_d)\in\mathbb N^{d+1}:\sum_i m_i=r\}
+}
+($m_i$ counts occurrences of $1-d+i$). The number of preimages is thus $\binom{d+r}{r}$.
+\fiteq{
+ U(1-d,p_2,\ldots,p_k)=\sum_T\binom{d+r(T)}{r(T)},\qquad
+ P^{-1}\sum_{d\ge0}\binom{d+r}{r}(\eta/P)^d=P^{-1}(1-\eta/P)^{-r-1}=P^r .
+}
+For the finite-difference form, by $\Delta_d\binom{d+r}{r}=\binom{d+r}{r-1}$,
+use $\Delta_d^a\binom{d+r}{r}|_{d=0}=\binom ra=[\eta^a]P^r$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EPRNT -- Summing all possible parents}\hypertarget{thm-EPRNT}{}
+\textbf{Statement.} For nonnegative strict $q$ of length $k-1$, sum over nonnegative strict $s$ of length $k$ interlacing $q$. Then $\prod_i(1-z_i)\sum_s\Psi_s=\Psi_{(0,q)}$.
+
+
+{\small\textit{Uses: }\T{ECUT}, \T{BS}}\par
+
+\textbf{Proof.} Insert the lower bounds $p=(0,q_1,\ldots,q_{k-1})$ into ECUT. The first two lower bounds may coincide even if $q_1=0$.
+\fiteq{
+ \begin{aligned}
+ \sum_{s:q\prec s,\ s_1\ge0}\Psi_s
+ &=\operatorname{ASym}\left[D_+\prod_{i=1}^k\sum_{s_i\ge p_i}z_i^{s_i}\right]
+ =\operatorname{ASym}\left[D_+\prod_i\frac{z_i^{p_i}}{1-z_i}\right]\\
+ &=\frac{\Psi_{(0,q)}}{\prod_i(1-z_i)}.
+ \end{aligned}
+}
+Imposing the final upper bound $M$ changes the sum by an antisymmetrized expression containing $z_k^{M+1}$, which vanishes through total degree $\le d$ if $M>d$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{ESER -- Recovering multivariate coefficients}\hypertarget{thm-ESER}{}
+\textbf{Statement.} The identity $B_k=\sum_{s\ge0}U(s)\Psi_s$ on a small real box gives, through any total degree $d$, the same formal coefficients as the finite truncation $s_k\le d$.
+
+
+{\small\textit{Uses: }\T{BA}, \T{BT}, \T{BS}}\par
+
+\textbf{Proof.} Put $m=s_k$. $\#\{\text{triangles}:s_k=m\}\le(1+m)^{k(k+1)/2}$.
+If $|z_i|\le r<1$,
+\fiteq{
+ |\Psi_s(z)|\le k!(1+r+r^2)^{\binom k2}r^{m}.
+}
+Consequently $\sum_sU(s)|\Psi_s|<\infty$. Substitute $z_i=t a_i$, $0<a_i<1$ and $|t|\le1/2$:
+\fiteq{
+ \left|B_k(ta)-\sum_{s_k\le d}U(s)\Psi_s(ta)\right|
+ \le C|t|^{d+1}\sum_{m\ge d+1}(1+m)^{k(k+1)/2}2^{-(m-d-1)}
+ =O(t^{d+1}).
+}
+The same estimate holds for the polynomial $J(t,a)=\sum_j t^j J_j(a)$ obtained by clearing the denominators of $B_k$. Thus $J_j(a)=0$ ($0\le j\le d$).
+Since this holds for all $a$ in an open box, the polynomial $J_j$ vanishes identically. The denominator is a unit at the origin, and division preserves vanishing through degree $\le d$.\hfill$\square$
+
+
+\section{G24 -- Weighted single-path counts}
+
+
+$m\ge0,\ n\ge k\ge2,\ P=1+\eta,Q=1+\delta$. The quantity $C_i(d)$ counts weighted paths from $(i-1,k+1-i)$ to $(n,m+n+k-1-d)$ using right/up steps, satisfying $1\le y\le x+m+k$ and ending horizontally (floor horizontal weight $Q$, ceiling horizontal weight $P$, otherwise one).\eqdef{G09.1}{\begin{gathered}h\coloneqq n-k,\quad\ell\coloneqq m+k,\quad e\coloneqq k(k-1)/2,\quad N\coloneqq m+2n-2,\\ a_i\coloneqq n-i,\quad H_i^0\coloneqq m+2(i-1),\quad D_i\coloneqq m+n+i-2,\quad D_*\coloneqq D_k,\quad c_i\coloneqq m+2i-3\quad(1\le i\le k).\end{gathered}}
+\eqdef{G24.1}{R(x)\coloneqq\frac{P-1-x}{1-(P-1)x}\in\mathbb Q(P,x).}
+\eqdef{G09.2}{\bar z\coloneqq1-z,\quad v(z)\coloneqq z(1-z),\quad\lambda(z)\coloneqq\frac1{v(z)},\quad A(z)\coloneqq\frac{(1-Pz)(1-z)}{1-2z}.}
+\eqdef{G09.3}{u_c(z)\coloneqq\sum_{t\in\{z,1-z\}}A(t)t^{-c},\qquad u_c^*(z)\coloneqq\sum_{t\in\{z,1-z\}}A(t)t^{-c}\frac{t}{1-Q+Qt}}
+\eqdef{G09.4}{H_i(z)\coloneqq\begin{cases}\lambda(z)^{k-i+1}u_{c_i}(z)&i<k,\\\lambda(z)u_{c_k}^*(z)&i=k\end{cases}}
+\eqdef{G09.5}{[\eta^a\delta^b]B_{i,d}\coloneqq\operatorname{CT}_z[\delta^b][\eta^a]\!\left(\lambda(z)^hH_i(z)z^d/A(z)\right)}
+
+\needspace{5\baselineskip}\subsection*{EWALK -- One-path count with ceiling and floor marks}\hypertarget{thm-EWALK}{}
+\textbf{Statement.} Let $R(x)=(P-1-x)/(1-(P-1)x)$ and $a=a_i$. For $i<k$, $C_i(d)=[x^a](1+x)^{N-d}(1+R(x)x^d)$. For $i=k,d<D_*$ multiply the extracted expression by $1/(1-(Q-1)x)$, and at $d=D_*$ use $Q^{a+1}$.
+
+
+{\small\textit{Uses: }\T{EHALF}}\par
+
+\textbf{Proof.} The distance from the ceiling is $x+m+k-y$. The start distance is $H_i^0=m+2i-2$ and the endpoint distance after removing the last horizontal step is $d$.
+\fiteq{
+ a=n-i,\quad U=D_i-d=m+n+i-2-d,\quad L=a+U=N-d.
+}
+A right step changes the distance by $+1$ and an up step by $-1$. We have $L+d=H_i^0+2a$. A right step from distance zero has weight $P$ and the removed last step weight $P^{[d=0]}$. EHALF gives
+$[x^a](1+x)^{N-d}(1+R(x)x^d)$. If $d>D_i$ the required number of up steps is negative; the coefficient also vanishes by $N-d<a$ and $d>a$ (in the physical range).
+Only $i=k$ starts on the floor. If $d<D_*$ there is at least one up step, and only the horizontal steps preceding the first up step have weight $Q$.
+Put $G(x)=(1-(Q-1)x)^{-1}$:
+\fiteq{
+ (1+x)G=1+QxG.
+}
+Setting $K_{L,d}=(1+x)^L(1+R x^d)$ gives
+\fiteq{
+ [x^a]K_{L,d}G=[x^a]K_{L-1,d}+Q[x^{a-1}]K_{L-1,d}G .
+}
+The first term on the right is EHALF after choosing the first up step (start distance $H-1$); the second is the same floor problem after choosing a right step (start distance $H+1$). The first up step is possible since $H_k^0\ge2$. If $a<0$ or if the required up-step count is negative, the contribution vanishes. This closes induction on path length.
+For $d=D_*$ all $a+1$ steps, including the last, lie on the floor and have total weight $Q^{a+1}$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EMCOEF -- Branch coefficient versus path count}\hypertarget{thm-EMCOEF}{}
+\textbf{Statement.} When $d<D_*$, $B_{i,d}$ agrees with EWALK. When $d\ge D_*$ it is zero for $i<k$; for $i=k$, $[\delta^j]B_{k,d}=[z^{D_*+j-d}](1-z)^{j-a_k-1}$.
+
+
+{\small\textit{Uses: }\T{EWALK}, \T{BS}}\par
+
+\textbf{Proof.} Put $a=a_i,c=m+2i-3,D_i=a+c+1,N=2a+c+1$. The unreflected branch is $\lambda^{a+1}z^{d-c}$.
+Without a floor mark,
+\fiteq{
+ \operatorname{CT}_z\lambda^{a+1}z^{d-c}=[z^{D_i-d}](1-z)^{-a-1}=\binom{N-d}{a}\quad(d\le D_i);
+}
+For $d>D_i$ this is zero. With a floor mark multiply by $z/(1-Q+Qz)=(1-\delta\bar z/z)^{-1}$, so the $\delta^j$ coefficient is
+$[z^{D_i+j-d}](1-z)^{j-a-1}$. For $d<D_i=D_*$, if $j\le a$ this is $\binom{N-d}{a-j}$; if $j>a$ the polynomial degree is insufficient and the coefficient is zero.
+\par The reflected branch contains $A(\bar z)/A(z)=z(P-1-Pz)/((1-Pz)\bar z)$ and, with a floor mark, $[\delta^j](1-\delta z/\bar z)^{-1}=(z/\bar z)^j$. Hence
+\fiteq{
+ [z^{a-d-j}]\frac{P-1-Pz}{(1-Pz)(1-z)^{a+c+j+2}} .
+}
+Substitute $z=x/(1+x)$. For any regular series $F$,
+$[z^u]F(z)=[x^u](1+x)^{u-1}F(x/(1+x))$. 
+For a monomial $F=z^q$ this is $[x^{u-q}](1+x)^{u-q-1}=[q=u]$, hence the identity by linearity. When $u<0$ both sides vanish.
+Here $u=a-d-j$; substitution gives the preceding coefficient as
+$[x^{a-d-j}](1+x)^{N-d}R(x)$.
+Adding the unreflected term gives the $\delta^j$ coefficient of EWALK (without a floor mark use $j=0$).
+If $d\ge D_*$ then $D_*>a$, so the reflected branch vanishes; for $i<k$, $D_i<D_*$, so the unreflected branch vanishes too. Only the unreflected branch for $i=k$ gives the claimed coefficient formula.\hfill$\square$
+
+
+\section{G25 -- Edge reflection calculation}
+
+
+
+Take $P,x,y$ independent, working in $\mathbb Q(P,x,y)$. Define polynomial $u,s,v,w,t$ by
+\eqdef{G25.1}{u\coloneqq1-x,\qquad s\coloneqq1-y,\qquad v\coloneqq x(1-x),\qquad w\coloneqq y(1-y),\qquad t\coloneqq P(P-1).}
+For rational function $f\in\mathbb Q(P,x,y)$ define reflection by
+\eqdef{G25.2}{R_xf\coloneqq f(P,1-x,y),\qquad R_yf\coloneqq f(P,x,1-y)}
+The operator $1$ is the identity; hence $(1-R_x)(1-R_y)f$ is $f-R_xf-R_yf+R_xR_yf$.
+
+Use polynomials $D,E,S$ of (G05.3) and $V$ of (G10.2). For example $V(v,w)$ is the substitution $X=v,Y=w$ in $\mathbb Q[x,y]$. Here $s$ is (G25.1).
+\head{Repeated formulas}\eqdef{G10.2}{\begin{aligned}V(X,Y)&\coloneqq X+Y-3XY+X^2Y^2,\\L_{ij}&\coloneqq\frac{(v_i-v_j)(1+t v_i v_j)}{V(v_i,v_j)}\ (i\ne j),\qquad L_{ii}\coloneqq0.\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{KEDGE -- Reflected edge invariant}\hypertarget{thm-KEDGE}{}
+\textbf{Statement.} The normalized double reflection of $(y-x)(x-Pv)(y-Pw)/(1-xy)$ equals $(v-w)(1+tvw)/V(v,w)$, where normalization divides by $(2x-1)(2y-1)$.
+
+
+\textbf{Proof.} $u=1-x,s=1-y$, $v=xu,w=ys$. $V=(1-x+x^2w)(x+(1-x)^2w)=ESD(x,y)D(y,x)$. 
+Let $B=(y-x)SD(x,y)D(y,x)$. Reduce modulo $x^2=x-v,y^2=y-w$:
+\fiteq{
+ \begin{aligned}
+ B&=A_0+A_xx+A_yy+A_{xy}xy,\\
+ A_0&=vw(v-w),& A_x&=vw^2+vw-v-w,\\
+ A_y&=-v^2w-vw+v+w,& A_{xy}&=v-w.
+ \end{aligned}
+}
+The operator $\mathcal D=(1-R_x)(1-R_y)/((2x-1)(2y-1))$ extracts the $xy$ coefficient of this remainder. Therefore
+\fiteq{
+ \begin{aligned}
+ \mathcal D(xyB)&=A_0+A_x+A_y+A_{xy}=v-w,\\
+ \mathcal D(-(vy+wx)B)&=-v(A_x+A_{xy})-w(A_y+A_{xy})=-vw(v-w),\\
+ \mathcal D(vwB)&=vwA_{xy}=vw(v-w).
+ \end{aligned}
+}
+Since $V$ is invariant under both reflections,
+$\mathcal D((x-Pv)(y-Pw)(y-x)/E)=(v-w)(1+(P^2-P)vw)/V$. \hfill$\square$
+
+
+\section{G26 -- Endpoint regularity and cancellation}
+
+
+Let $m,h,a,b\in\mathbb N$, $k\ge2$ and put $n\coloneqq k+h$, $\ell\coloneqq m+k$. Take independent $P,Q,x,y,s_1,\ldots,s_{k-2}$; $K\coloneqq\mathbb Q(s_1,\ldots,s_{k-2})$; for $k=2$ let $K=\mathbb Q$. Use $[a,b]$ of (G12.1), $F_r$ of (G12.3), $B,U$ of (G12.4), $T_c$ of (G12.5). Set $F\coloneqq F_k$, $q\coloneqq\lfloor k/2\rfloor$, $d\coloneqq k-q$. For $U$ read list $(z_1,\ldots,z_k)$ as $(x,y,s_1,\ldots,s_{k-2})$. Notation $Z,g_j,v(z),b_P$ is as in G12. Choose $c\in\{1,2,3\}$ and substitute $x=T_c(y)$ after canceling necessary factors.
+
+Define the three invariants and density with one denominator removed by
+\eqdef{G26.1}{u\coloneqq v(y)\in\mathbb Q(y),\qquad
+v\coloneqq v(T_c(y))\in\mathbb Q(y),\qquad
+w\coloneqq\frac1{uv}\in\mathbb Q(y),\qquad
+C(x,y)\coloneqq B(x,y)U\in K(P,Q,x,y)}
+With arguments $v(z)$ is polynomial (G05.2); without arguments $v$ is the current expression. Here $C$ is the density after cancellation. Suppress $P,Q,s_1,\ldots,s_{k-2}$ in $C$.
+
+Set $B_x\coloneqq\partial B/\partial x$ and $B_y\coloneqq\partial B/\partial y$; $S_c(y)$ and $r_c(y)$ are from (G20.1). Write the R8 residue formula as
+\eqdef{G26.2}{r_c(y)=[a,b]\bigl(S_c(y)C(T_c(y),y)\bigr)\in K(y)}
+This records R8. Suppress $a,b$ in subscript of $r_c$.
+
+Define the localization by
+\eqdef{G26.3}{\mathcal A\coloneqq K[y,1/y,1/(1-y)]
+=\left\{\frac{p(y)}{y^i(1-y)^j}\ \middle|\ p\in K[y],\ i,j\in\mathbb N\right\}}
+See G40 for regularity and units; $O(e^j)$ and joint-origin regularity in (G20.2). The local endpoint variable is
+\eqdef{G26.4}{e\coloneqq\begin{cases}y&c=1,2,\\1-y&c=3\end{cases}}
+Only in R19 at infinity of $y$ use $e\coloneqq1/y$.
+\head{Repeated formulas}\eqdef{G12.1}{[a,b]A\coloneqq[\delta^b]\bigl([\eta^a]A(1+\eta,1+\delta,z_1,\ldots,z_k)\bigr)}
+\eqdef{G12.3}{F_r(u_1,\ldots,u_r)\coloneqq
+\frac{(-1)^{q_r(q_r-1)/2}\prod_{i=1}^r u_i^{r-2}}
+{\Delta_r(u)\prod_{i=1}^r b_P(u_i)}
+\det\Big[(1-tu_i^2)J(u_i)^j\ (0\le j<q_r)\ \big|\ u_iJ(u_i)^j\ (0\le j<d_r)\Big]}
+\eqdef{G12.4}{B(x,y)\coloneqq(1-xy)(1-x+xy)(1-y+xy),\qquad
+U\coloneqq\frac{\Lambda^{h+1}F_k(v(z_1),\ldots,v(z_k))Z\det[g_{j-1}(z_i)]_{i,j=1}^k}
+{\prod_{i=1}^k(1-Qz_i)\prod_{i<j}B(z_i,z_j)}}
+\eqdef{G12.5}{T_1(y)\coloneqq\frac1y,\qquad T_2(y)\coloneqq1-\frac1y,\qquad
+T_3(y)\coloneqq\frac1{1-y}\qquad\bigl(T_c\in\mathbb Q(y),\ c\in\{1,2,3\}\bigr)}
+\eqdef{G20.1}{S_c(y)\coloneqq\frac1{B_x(T_c(y),y)},\qquad
+r_c(y)\coloneqq\operatorname{res}_{x=T_c(y)}[a,b]U}
+\eqdef{G20.2}{A=O(e^j)\quad\Longleftrightarrow\quad e^{-j}A\text{ is regular at }e=0\text{}}
+
+\needspace{5\baselineskip}\subsection*{R17 -- Cancellation of third-coordinate denominators}\hypertarget{thm-R17}{}
+\textbf{Statement.} For every $c=1,2,3$ and $a,b\ge0$, $r_c\in K[y,y^{-1},(1-y)^{-1}]$.
+
+
+{\small\textit{Uses: }\T{R21}, \T{R22}, \T{R23}, \T{R24}, \T{BS}}\par
+
+\textbf{Proof.} Let $s$ be a third variable and put $V=v(s)$, $H_s=(V-u)(V-v)(V-w)$ and $U_*=(1-2x)(1-2y)(u-v)$.
+R21 and R22 show that the numerator of $FZ$ contains
+\fiteq{
+ U_*\prod_i H_{s_i}
+}
+as factors (the remaining factors involve only endpoints or other coordinates). By R24 the terminal determinant contains $\prod_i A_{s_i}$.
+Using the product identity $A_sH_s=B(x,s)B(y,s)L_s$ of R23 and $U_*S_c\in\mathcal A=K[y,y^{-1},(1-y)^{-1}]$,
+\fiteq{
+ \prod_i\frac{A_{s_i}H_{s_i}}{B(x,s_i)B(y,s_i)}=\prod_i L_{s_i}\in\mathcal A .
+}
+For $c=1$ all six roots are canceled by $H_s$; for $c=2,3$ the common root $s=T_{c'}(y)$ ($c'=3,2$) is canceled one additional time by R24.
+The remaining nonzero denominator factors depending solely on $s_i$ are $K^\times$. After substitution, $x,1-x,y,1-y$ are $\mathcal A^\times$ (e.g., for $c=2$, $x=(y-1)/y,1-x=1/y$).
+The marking denominators $b_P(u),b_P(v),1-Qx,1-Qy$ at $\eta=\delta=0$ belong to $u,v,1-x,1-y\in\mathcal A^\times$.
+By BS every marking coefficient belongs to $\mathcal A$, hence $r_c\in\mathcal A$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R18 -- Marked endpoint bound}\hypertarget{thm-R18}{}
+\textbf{Statement.} For $c=1,2$ set $e=y$, and for $c=3$ set $e=1-y$. For every $a,b\ge0$, $r_c=O(e^{h-b})$; in particular it is regular there when $b\le h$.
+
+
+{\small\textit{Uses: }\T{R25}, \T{R26}, \T{BS}}\par
+
+\textbf{Proof.} Put $e=y$ ($c=1,2$) and $e=1-y$ ($c=3$), and substitute $\delta=eD$. Below we list the powers of $e$ extracted from each factor, treating fractions with nonzero denominators at $(e,\eta,D)=(0,0,0)$ as units.
+\fiteq{
+ \begin{array}{c|rr}
+ &c=1,2&c=3\\\hline
+ \Lambda^{h+1}&h+1&h+1\\
+ FZ\ (\mathrm{R25})&2-2k&2-2k\\
+ \det[g_{j-1}(z_i)]\ (\mathrm{R26})&2-k&2-k\\
+ ((1-Qx)(1-Qy))^{-1}&1&0\\
+ \prod_i(B(x,s_i)B(y,s_i))^{-1}&3(k-2)&3(k-2)\\
+ S_c&0&1\\\hline
+ \text{total}&h&h
+ \end{array}
+}
+Indeed $uv=-(1-e)^2/e$. The unit multiple of $1-Qx=e^{-1}$, $1-Qy$ is $e(1-D+eD)$ for $c=3$ and a unit otherwise. The three factors of $B(x,s)$ are each unit multiples of $e^{-1}$; $B(0,s)=1-s$, $B(1,s)=s(1-s)$. Substitute the expression from R8 for $S_c$.
+Therefore
+\fiteq{
+ \bigl.(BU)\bigr|_{x=T_c(y),\ \delta=eD}S_c=e^h N/H,\qquad H(0,0,0)\ne0,
+ \quad e^b r_c=e^h[\eta^aD^b](N/H).
+}
+By BS the last coefficient is regular at $e$, and $r_c=O(e^{h-b})$. The direct calculation by marking degree also gives
+From $[\delta^j](1-Qy)^{-1}=y^j/(1-y)^{j+1}$ and $[\delta^i](1-Qx)^{-1}=O(e)$, the loss in order in the product at $y\to1$ is at most $b$, whereas at $y\to0$ the product is $O(e)$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R19 -- Infinity via partner exchange}\hypertarget{thm-R19}{}
+\textbf{Statement.} If $b\le h$, the differential coefficient $-e^{-2}r_c(1/e)$ is regular at $e=0$.
+
+
+{\small\textit{Uses: }\T{R18}}\par
+
+\textbf{Proof.} Set $1'=1,2'=3,3'=2$, so $T_{c'}\circ T_c=\mathrm{id}$.
+The expression $C=BU$ is invariant under exchanging $x,y$ (both $Z$ and $\det g$ change sign). Differentiating $B(T_c(y),y)=0$ gives
+\fiteq{
+ T'_c(y)B_x(T_c(y),y)+B_y(T_c(y),y)=0.
+}
+Since $r_c=[a,b](C/B_x)|_{x=T_c(y)}$ and $r_{c'}(T_c(y))=[a,b](C/B_y)|_{x=T_c(y)}$,
+$r_c(y)=-T'_c(y)r_{c'}(T_c(y))$. 
+$T'_1=-y^{-2},T'_2=y^{-2},T'_3=(1-y)^{-2}$. Substituting $y=1/e$ gives
+\fiteq{
+ \begin{aligned}
+ -e^{-2}r_1(1/e)&=-r_1(e),\\
+ -e^{-2}r_2(1/e)&=r_3(1-e),\\
+ -e^{-2}r_3(1/e)&=(e-1)^{-2}r_2(e/(e-1)).
+ \end{aligned}
+}
+By R18 each right side is regular at $e=0$ (the last two arguments become $1,0$ respectively).\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R20 -- Removing apparent diagonal poles}\hypertarget{thm-R20}{}
+\textbf{Statement.} $F(u_1,\ldots,u_k)=N(u_1,\ldots,u_k)/\prod_i b_P(u_i)$ with $N$ polynomial in $P,u_i$.
+
+
+{\small\textit{Uses: }\T{BD}}\par
+
+\textbf{Proof.} Multiply each row of the determinant for $F$ by $u_i^{k-2}$. In the first block the column
+$u_i^{k-2}(1-tu_i^2)J(u_i)^j$ has lowest power $k-2-2j\ge k-2q\ge0$; in the second block
+$u_i^{k-1}J(u_i)^j$ has $k-1-2j\ge k+1-2d\ge0$. Hence all columns are polynomials.
+Denote the column polynomials by $f_j(X)$ and set $p(X)=\prod_i(X-u_i)$:
+\fiteq{
+ f_j(X)=p(X)q_j(X)+\sum_{a=0}^{k-1}c_{aj}X^a,
+ \qquad c_{aj}\in\mathbb Q[P,u_1,\ldots,u_k].
+}
+As $p$ is monic, no denominators are needed in division. Evaluating at $X=u_i$ gives
+\fiteq{
+ \det[f_j(u_i)]=\det[u_i^a]\det[c_{aj}]=\Delta(u)\det[c_{aj}].
+}
+Therefore $N=\sigma_k\det[c_{aj}]$. The same divisibility also follows from alternation and the factor theorem.\hfill$\square$
+
+
+\section{G27 -- Boundary degree estimate}
+
+
+Let $k\in\mathbb N$, $k\ge2$ take $P,z_1,\ldots,z_k$ independent. Use $D,E,S,C\in\mathbb Q[x,y]$ of (G05.3), $K_{ij},d_i$, skew matrix $B$ and boundary factor $F_P$ of (G05.9). For $F_P\in\mathbb Q(P,z_1,\ldots,z_k)$ put $i,j\in\{1,\ldots,k\}$. Use polynomial $\Delta(z)$ of (G05.2) and G38.
+
+For fixed $i_0\in\{1,\ldots,k\}$ define
+\eqdef{G27.1}{x\coloneqq z_{i_0},\qquad
+L\coloneqq\mathbb Q(z_j\mid j\ne i_0),\qquad e\coloneqq1/x}
+Study $F_P$ in $L(P)(x)$. In the proof $y$ denotes partner $z_j\in L$ with $j\ne i_0$. Here $e$ is local at infinity.
+
+Use $O(x^j)$ of (G20.2). After substitution $P=1+\eta$, require $e^{k-2}F_P$ to have a quotient representation in $L[e,\eta]$ with denominator nonzero at $(e,\eta)=(0,0)$ for marking-origin regularity. Then extract each degree of $\eta$.
+\head{Repeated formulas}\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+\eqdef{G20.2}{A=O(e^j)\quad\Longleftrightarrow\quad e^{-j}A\text{ is regular at }e=0\text{}}
+
+\needspace{5\baselineskip}\subsection*{R27 -- Highest degree from the Pfaffian}\hypertarget{thm-R27}{}
+\textbf{Statement.} As one $z_i=x$ tends to infinity, $F_P=O(x^{k-2})$. After removing the indicated power in $e=1/x$, the expression is regular jointly at $P=1,e=0$.
+
+
+{\small\textit{Uses: }\T{BP}, \T{BS}}\par
+
+\textbf{Proof.} Set $z_i=x$ and fix all other coordinates. By $\deg_x C(x,y)=2$ and $\deg_x(y-x)=1$, $\deg_xK_{ij}\le0$.
+Each fraction $P(1-z_j)/(1-P(1-z_j))$ and $D/S$ in $d_j$ has degree $\le0$ in $x$. Thus
+\fiteq{
+ \deg_x\operatorname{Pf}B\le0,\qquad
+ \deg_x F_P\le2(k-1)-(k-1)-1=k-2 .
+}
+After substituting $e=1/x$ and factoring out the powers of $e$ from the denominators, each polynomial is nonzero at $e=0,P=1$. For example,
+$e(1-P/e)=e-P$ equals $-1$, and $eS(1/e,y)=1-y+ey$ equals $1-y$ there.
+Thus $e^{k-2}F_P$ is regular at the joint origin.\hfill$\square$
+
+
+\section{G28 -- Antisymmetrized row sums}
+
+
+Let $k\in\mathbb Z_{\ge1}$ and independent $P,Q,z_1,\ldots,z_k$ over $\mathbb Q$. Use $D_+$ of (G08.2), $f(1,z)$ of (G08.3), and operations $\operatorname{ASym}$, $\operatorname{Alt}$ of common notation. Rows as in G08, G15. Pfaffian $V(I)$ from (G22.3) with extra column if needed. See G38--G39.
+
+In ECUT let $p,q\in\mathbb Z^k$ with $p_1<\cdots<p_k$, allowing $p_1=p_2<p_3<\cdots<p_k$. Independent sum over $q_i\ge p_i$ is Laurent if lower bounds are negative. Marking the left with $P$ assumes $p\in\mathbb Z_{>0}^k$ strict.
+
+For EVAN choose field $K$ containing $\mathbb Q$, fixed $c\in K$ and $s\in\mathbb Z_{\ge1}$. Take $w_1,\ldots,w_s,X$ independent over $K$ and extraction degree $d\in\mathbb Z_{\ge0}$. Extract $X$ first then expand regularly in $w=(w_1,\ldots,w_s)$. Put $\Delta(w)\coloneqq\prod_{i<j}(w_j-w_i)$.
+
+For ETAIL let $b\in\mathbb Z_{\ge2}$, $x_1,\ldots,x_b$ independent over $\mathbb Q(P,Q)$; put $\bar x_i\coloneqq1-x_i$, $v_i\coloneqq x_i(1-x_i)$. Substitute $z_i=x_i$ in $K,V$.
+\head{Repeated formulas}\eqdef{G08.2}{D_+\coloneqq\prod_{i<j}D(z_i,z_j),\quad D_-\coloneqq\prod_{i<j}D(z_j,z_i),\quad E_+\coloneqq\prod_{i<j}E(z_i,z_j)}
+\eqdef{G08.3}{c(z)\coloneqq(1-z)(1-Qz),\qquad f(j,z)\coloneqq\begin{cases}z^2/(1-P(1-z))&j=1,\\z^j&j\ge2.\end{cases}}
+\eqdef{G22.3}{V(I)\coloneqq\operatorname{Pf}\widehat K_I,\qquad V(\varnothing)\coloneqq1.}
+
+\needspace{5\baselineskip}\subsection*{ECUT -- Adjacent violations cancel under antisymmetrization}\hypertarget{thm-ECUT}{}
+\textbf{Statement.} For strict lower bounds $p$ (allowing just the first two to coincide), restricting the independent sum over $q_i\ge p_i$ to $q_i\le p_{i+1}$ and $q_i<q_{i+1}$ does not change its antisymmetrization with $D_+$. For positive strict $p$ this also holds with the marked substitution $z_1\mapsto Pf(1,z_1)$ for the exponent-one term in the first position.
+
+
+{\small\textit{Uses: }\T{BS}}\par
+
+\textbf{Proof.} Define the violation events $B_j=\{q_j>p_{j+1}\}\cup\{q_j=q_{j+1}=p_{j+1}\}$ $(1\le j<k)$. The admissible sum is the independent sum multiplied by $\prod_j(1-[B_j])$. For a nonempty inclusion-exclusion set $J$ put $j=\max J$ and $u=z_j,w=z_{j+1},a=p_{j+1}$. The two-coordinate sum is
+\fiteq{
+ \frac{u^{a+1}w^a}{(1-u)(1-w)}+(uw)^a
+ =\frac{(uw)^aD(w,u)}{(1-u)(1-w)} .
+}
+If $j-1\in J$, then by $q_j\ge a>p_j$ the event $B_{j-1}$ reduces to $q_{j-1}>p_j$, and separates from the above sum (there is no predecessor if $j=1$).
+Multiplying by $D(u,w)$ in $D_+$ makes the expression symmetric in $u,w$. All other factors are also symmetric under this adjacent swap, so $\operatorname{ASym}$ cancels it. All nonempty $J$ disappear, leaving the independent sum. In the marked case $a\ge2$, so $f(1,z)$ does not appear in these two coordinates.
+\par Finite recurrence in the formal version: $N_i=\prod_{j\ge i}(1-z_j)\sum_{q_{\ge i}\ \text{admissible}}\prod_{j\ge i}z_j^{q_j}$.
+Put $L_i=z_i^{p_i},\ H_i=-z_i^{p_{i+1}+1},\ U_i=N_i-L_iN_{i+1}$. Removing adjacent collisions gives
+\fiteq{
+ U_i=H_iU_{i+1}-(z_i z_{i+1})^{p_{i+1}}D(z_{i+1},z_i)N_{i+2}.
+}
+The second term is canceled by the same swap as above (previously chosen factors to the left are also symmetric in the two coordinates).
+In the free final interval $N_k=L_k,U_k=0$, so antisymmetrization reduces to $N_i=L_iN_{i+1}$. With a finite upper bound only the term choosing upper endpoints throughout survives, containing an exponent greater than the last upper bound.
+For the left mark, $(1-u)Pf(1,u)+u^2=f(1,u)$ gives the same lower-end replacement.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EVAN -- A coefficient has a large power in one partner}\hypertarget{thm-EVAN}{}
+\textbf{Statement.} For $d\ge0$, the coefficient of $X^{d+1}$ in $\Delta(w)\prod_j(1-X+cXw_j)/(1-w_j+cXw_j)$ is a sum of regular series each containing a factor $w_i^d$ for at least one $i$.
+
+
+{\small\textit{Uses: }\T{BD}, \T{BS}}\par
+
+\textbf{Proof.} Put $T=cX-1$. In the power matrix of $\Delta(w)$ add $T$ times the next column to column $j<s$, proceeding from left to right. Expand along the final column:
+\fiteq{
+ \frac{\Delta(w)}{\prod_j(1+Tw_j)}
+ =\sum_{i=1}^s(-1)^{i+s}\frac{\Delta(w_{\hat i})w_i^{s-1}}{1-w_i+cXw_i}.
+}
+Multiply each term of $i$ by $\prod_j(1-X+cXw_j)$. The product of $X^l$ ($0\le l\le s$) from the numerator and $X^m$ from the inverse denominator has $m+l=d+1$.
+\fiteq{
+ [X^m](1-w_i+cXw_i)^{-1}=\frac{(-cw_i)^m}{(1-w_i)^{m+1}},\qquad
+ s-1+m=s+d-l\ge d.
+}
+The denominator $1-w_i$ is a unit at zero and every term contains $w_i^d$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{ETAIL -- The reflected suffix vanishes}\hypertarget{thm-ETAIL}{}
+\textbf{Statement.} For $b\ge2$ set $T_b=\prod_i(1-Qx_i)\prod_{i<j}C(x_i,x_j)V(\{1,\ldots,b\})$. Then $\operatorname{Alt}T_b=0$.
+
+
+{\small\textit{Uses: }\T{K14}, \T{BD}, \T{BP}}\par
+
+\textbf{Proof.} By K14, $\prod C\,V(I)=F_0(v)\Delta(x)$ and $F_0(v)$ is reflection invariant.
+\fiteq{
+ \operatorname{Alt}T_b=F_0(v)\det\left[(1-Qx_j)x_j^i-(1-Q\bar x_j)\bar x_j^i\right]_{0\le i<b,1\le j\le b}.
+}
+Denote this matrix by $M$; then $M_{0j}=Q(1-2x_j)$ and $M_{1j}=(1-Q)(2x_j-1)$.
+Since $(1-Q)M_{0,*}+QM_{1,*}=0$ and $Q+(1-Q)=1$, we have $\det M=0$.
+\par Alternative proof: for even width, $T_b$ is a polynomial with coordinate degree $\le1+2(b-2)+1=2b-2$.
+A reflection- and permutation-alternating polynomial is divisible by $\prod_i(2x_i-1)\Delta(v)$, so any nonzero instance has coordinate degree $\ge2b-1$, a contradiction.
+For odd $b\ge3$, only the coordinate matched to the auxiliary point can have degree $2b-1$. By $[X^2]C(X,x_j)=-v_j$ its coefficient, up to sign, is $\prod_{j\ne i}v_j\,T_{b-1}$. Reflection in the other coordinates kills this, yielding the same degree contradiction.\hfill$\square$
+
+
+\section{G29 -- Deletion for the initial row}
+
+
+Let $I$ be a finite ordered set, with $b\coloneqq|I|$. Take $x_i$ ($i\in I$) independent over $\mathbb Q$, putting $z_i\coloneqq x_i$ in G22. When $P$ occurs take $P$ independent. Use common $D,S,C$ and $K_{ij},d_i$, bordered $K^P$, $V(I)$ of (G22.2),(G22.3). Products range over $I$ and subsets inherit its order. See G38.
+\eqdef{G29.1}{\epsilon_i\coloneqq(-1)^{\#\{j\in I:j<i\}},\qquad s_i\coloneqq\frac{1-x_i}{x_i}\prod_{j\in I\setminus\{i\}}\frac{D(x_i,x_j)}{S(x_i,x_j)}.}
+Here $\epsilon_i\in\{1,-1\}$ is a sign and $s_i\in\mathbb Q(x_j:j\in I)$ rational. The operator $\operatorname{ASym}_I$ antisymmetrizes relative to increasing order of $I$. Write $I=\{i_1<\cdots<i_b\}$ and for $p\in\mathbb Z^b$ define $x^p\coloneqq\prod_{a=1}^b x_{i_a}^{p_a}$.
+\eqdef{G29.2}{U_I\coloneqq\operatorname{ASym}_I\!\left[\prod_{i<j}D(x_i,x_j)\sum_{0\le p_1<\cdots<p_b}x^p\right].}
+First define the expression in $\mathbb Q[[x_i:i\in I]]$. Each monomial receives finitely many $p$. Geometric sums identify the expression with a rational-function origin expansion. Empty set gives $U_\varnothing\coloneqq1$. The multivariate $U_I$ differs from completion count $U(p)$.
+\head{Repeated formulas}\eqdef{G22.2}{K_{ii}\coloneqq0,\quad K_{ij}\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\ (i\ne j),\qquad d_i\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\in I\setminus\{i\}}\frac{D(z_i,z_j)}{S(z_i,z_j)}}
+\eqdef{G22.3}{V(I)\coloneqq\operatorname{Pf}\widehat K_I,\qquad V(\varnothing)\coloneqq1.}
+
+\needspace{5\baselineskip}\subsection*{EFH -- Modified Littlewood identity}\hypertarget{thm-EFH}{}
+\textbf{Statement.} For $U_I=\operatorname{ASym}_I[\prod_{i<j}D(x_i,x_j)\sum_{0\le p_1<\cdots<p_b}x^p]$, $b=|I|$, we have $U_I=\prod_{i<j}S(x_i,x_j)V(I)/\prod_i(1-x_i)$.
+
+
+{\small\textit{Uses: }\T{EFRA}, \T{EPCO}, \T{BS}}\par
+
+\textbf{Proof.} $A=\prod_{i\in I}x_i$. Separate the subtraction of the minimum $p_1$ from each strict sequence and the choice of the first label $i$:
+\fiteq{
+ (1-A)U_I=\sum_{i\in I}\epsilon_i\left(\prod_{j\ne i}x_j D(x_i,x_j)\right)U_{I\setminus i}.
+}
+Indeed $p_1,p_2-p_1-1,\ldots$ are independent nonnegative integers, allowing geometric summation.
+If $W_I=U_I\prod_i(1-x_i)/\prod_{i<j}S(x_i,x_j)$,
+$(A^{-1}-1)W_I=\sum_i\epsilon_i s_i W_{I\setminus i}$. 
+Use EFRA and EPCO, $u_j=(1+x_j)x_j^{-1}\prod_{l\ne j}(1-x_lx_j)/(x_j-x_l)$,
+If $h_i=\epsilon_iV(I\setminus i),\epsilon=(-1)^{|I|}$,
+\fiteq{
+ \begin{aligned}
+ \sum_i s_i h_i
+ &=(\epsilon+A^{-1})\sum_i h_i-\epsilon\sum_j u_j\sum_i h_iK_{ij}\\
+ &=\begin{cases}
+ -V(I)\sum_j u_j=(A^{-1}-1)V(I)&|I|\text{ even},\\
+ (-1+A^{-1})V(I)&|I|\text{ odd}.
+ \end{cases}
+ \end{aligned}
+}
+For even size $\sum h_i=0,\sum_i h_iK_{ij}=V(I)$; for odd size $\sum h_i=V(I),\sum_i h_iK_{ij}=0$.
+Since $W_\varnothing=V(\varnothing)=1$, and for nonempty sets $A^{-1}-1\ne0$, induction gives $W_I=V(I)$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EPFUP -- The left mark as a Pfaffian update}\hypertarget{thm-EPFUP}{}
+\textbf{Statement.} $\operatorname{Pf}K_P=V(I)+\sum_{i\in I}\epsilon_i d_iV(I\setminus\{i\})$.
+
+
+{\small\textit{Uses: }\T{KLIN}, \T{BP}}\par
+
+\textbf{Proof.} For odd width expand along the auxiliary column:
+\fiteq{
+ \operatorname{Pf}K_P=\sum_i\epsilon_i(1+d_i)\operatorname{Pf}K_{I\setminus i}
+ =V(I)+\sum_i\epsilon_i d_i V(I\setminus i).
+}
+For even width, KLIN says $\operatorname{Pf}(K+[d_i-d_j])$ is at most linear in $d$. The contribution of the edge $(i,j)$ ($i<j$) is
+$(-1)^{i+j-3}(d_i-d_j)\operatorname{Pf}K_{I\setminus\{i,j\}}$. 
+Gathering the terms containing $d_i$ over every $j\ne i$ gives $\epsilon_i d_i$ and a Pfaffian expansion along the auxiliary all-ones column (sign $(-1)^{i-1}(-1)^{j-2}$ for $i<j$). Thus the same formula holds.\hfill$\square$
+
+
+\section{G30 -- Half-line path count}
+
+
+Let $H,d,L\in\mathbb Z_{\ge0}$, start height $H$, end height $d$, length $L$. Take $P$ indeterminate over $\mathbb Q$. Paths are sequences $(v_0,\ldots,v_L)$ satisfying $v_0=H$, $v_L=d$, $v_j\ge0$, $v_{j+1}-v_j\in\{1,-1\}$. Each step $0\to1$ has weight $P$, additionally multiply by $P$ if arrival height is $0$. Write finite sum $W_L(d)\in\mathbb Z[P]$; notation $W_L(d)$ suppresses fixed $H$.
+Take $x$ independent over $\mathbb Q(P)$ and define
+\eqdef{G30.1}{R(x)\coloneqq\frac{P-1-x}{1-(P-1)x},\qquad K_{L,d}(x)\coloneqq(1+x)^L(1+R(x)x^d).}
+The coefficient $[x^j]$ ($j\in\mathbb Z$) is formal at zero and equals $0$ in negative degree. See G39. Integer $a\in\mathbb Z$ is used with condition $L+d=H+2a$, not assumed nonnegative.
+
+\needspace{5\baselineskip}\subsection*{EHALF -- Closed form for ceiling half-line walks}\hypertarget{thm-EHALF}{}
+\textbf{Statement.} When $L+d=H+2a$, the weight $W_L(d)=[x^a]K_{L,d}(x)$.
+
+
+{\small\textit{Uses: }\T{BS}}\par
+
+\textbf{Proof.} By the definition including the extra arrival weight at height zero,
+\fiteq{
+ W_{L+1}(0)=PW_L(1),\qquad W_{L+1}(d+1)=W_L(d+2)+W_L(d).
+}
+Since $R=(P-1-x)/(1-(P-1)x)$ satisfies $(1+x)(1+R)=P(1+xR)$,
+\fiteq{
+ K_{L+1,0}=P K_{L,1},\qquad K_{L+1,d+1}=K_{L,d+2}+x K_{L,d}.
+}
+By $L+d=H+2a$, extracting $[x^a]$ in the last equation assigns its terms to $a,a-1$ for one fewer step. For $L=0,d=H+2a$, if $a<0$ the result vanishes; if $a>0$ it vanishes because $a<d$; if $a=0$ then $d=H$ and $[x^0]K_{0,d}=P^{[d=0]}$. Induction proves the formula.
+\par Alternative derivation (reflection): put $t=w/(1+w^2)$. The generating function $G_j$ for distance $j$ on the whole line is
+\fiteq{
+ G_j=[j=0]+t(G_{j-1}+G_{j+1})
+ \quad\Rightarrow\quad G_j=\frac{1+w^2}{1-w^2}w^{|j|}.
+}
+Reflection at the first visit to height $-1$ gives the unmarked half-line generating function $g_{Hd}=G_{H-d}-G_{H+d+2}$.
+Split every mark on $0\to1$ into $1+(P-1)$ and cut at the steps on which the extra term is selected:
+\fiteq{
+ P^{[d=0]}\left(g_{Hd}+\frac{(P-1)t g_{H0}g_{1d}}{1-(P-1)t g_{10}}\right)
+ =\frac{1+w^2}{1-w^2}\left(w^{|H-d|}+R(w^2)w^{H+d}\right).
+}
+$dt/t=(1-w^2)dw/((1+w^2)w)$. To extract $[t^L]$ use residue change of variable with this differential (the monomial differential $t^jdt/t$ is exact for $j\ne0$ and has residue one for $j=0$). The leading factors cancel; symmetry of $(w+w^{-1})^L$ allows replacing $|H-d|$ by $H-d$. With $x=w^2$ and $L+d=H+2a$ we obtain the desired coefficient.\hfill$\square$
+
+
+\section{G31 -- Boundary determinant}
+
+
+
+Let $k\in\mathbb N$, $k\ge1$. Take independent $P,z_1,\ldots,z_k$; rational functions in $\mathbb Q(P,z_1,\ldots,z_k)$. Index $i$ ranges over $1,\ldots,k$; put $u_i\coloneqq1-z_i$, $v_i\coloneqq z_i(1-z_i)$.
+
+Use $F_P$ and skew matrix $B$, entries $K_{ij}$ and updates $d_i$ of (G05.9), including width $k=1$. Use $N_P,F_0,b_P$ of (G10.1), $r,s,J,J_i,\sigma_k$ of (G10.3), $H_k(T)$ of (G10.4). Expression $H_k(T)$ is polynomial in $T$; at $H_k(t)$ substitute $t\coloneqq P(P-1)$. Expression $\Delta(v)$ is (G05.2) applied to $v_1,\ldots,v_k$.
+
+Types: $F_P$ rational, $N_P$ rational after clearing mark denominators, $H_k(T)$ polynomial in $\mathbb Q(z_1,\ldots,z_k)[T]$. Establish $N_P\in\mathbb Q(z_1,\ldots,z_k)[P]$ first, then evaluate $P$ polynomially. See G38--G39.
+\head{Repeated formulas}\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+\eqdef{G10.1}{\begin{aligned}t&\coloneqq P(P-1),& b_P(X)&\coloneqq1-P+P^2X,\\N_P&\coloneqq F_P\prod_{i=1}^k b_P(v_i),&F_0&\coloneqq F_P\big|_{P=0}.\end{aligned}}
+\eqdef{G10.3}{\begin{aligned}r&\coloneqq\lfloor k/2\rfloor,\qquad s\coloneqq k-r,\qquad \sigma_k\coloneqq(-1)^{r(r-1)/2},\\J(X)&\coloneqq\frac{(1-X)^3}{X^2},\qquad J_i\coloneqq J(v_i).\end{aligned}}
+\eqdef{G10.4}{H_k(T)\coloneqq\det\left[(1-Tv_i^2)J_i^j\ (0\le j<r)\ \middle|\ v_iJ_i^j\ (0\le j<s)\right]_{i=1}^k}
+
+\needspace{5\baselineskip}\subsection*{KDET -- Boundary determinant and reflection invariance}\hypertarget{thm-KDET}{}
+\textbf{Statement.} For every $k\ge1$, $N_P=\sigma_k\prod_i v_i^{k-2}H_k(t)/\Delta(v)$. Hence $F_P$ is invariant under each independent reflection and permutation.
+
+
+{\small\textit{Uses: }\T{KLIN}, \T{K14}, \T{KNODE}, \T{KODD}, \T{BT}}\par
+
+\textbf{Proof.} \fiteq{
+ N_P=\frac{\prod_{i<j}C_{ij}}{\Delta(z)}\left(\prod_i(1-Pu_i)\right)\operatorname{Pf}B.
+}
+By KLIN, $\operatorname{Pf}B$ is linear-affine in $d$ (for odd width, expand the auxiliary column). The denominators $1-Pu_i$ of $d_i$ cancel one at a time, giving $\deg_P N_P\le k$.
+The comparison expression $\sigma_k (\prod_i v_i^{k-2})H_k(P(P-1))/\Delta(v)$ has degree $\le2\lfloor k/2\rfloor\le k$.
+For even $k$, equality at $P=0$ is K14, and equality at $P=1/u_i$ ($1\le i\le k$) follows from KNODE and K14. These are $k+1$ distinct nodes; BT gives equality of the polynomials. For odd $k$ use KODD and the identity for even $k+1$ (for $k=1$, $N_P=1,H_1=v_1$).
+Finally $F_P=N_P/\prod_i b_P(v_i)$. Each $v_i$ is reflection invariant. The factors $H_k$ and $\Delta(v)$ transform with the same permutation sign, so $F_P$ is symmetric.\hfill$\square$
+
+
+\section{G32 -- Staircase and Vandermonde identities}
+
+
+
+Let $k\in\mathbb N$, $k\ge1$ and independent $Q,z_1,\ldots,z_k$ in $\mathbb Q(Q,z_1,\ldots,z_k)$. Set $i\in\{1,\ldots,k\}$, $u_i\coloneqq1-z_i$, $v_i\coloneqq z_i(1-z_i)$. Use $D$, $\Delta$, $\mathcal R$, $\operatorname{ASym}$ of (G05.2)--(G05.4).
+
+For $j\in\mathbb N$ use rational function $g_j(X)\in\mathbb Q(X)$ of (G17.1) and polynomial $h_j(A,B)\in\mathbb Z[A,B]$ of (G37.1), the complete homogeneous polynomial in $A,B$. Repeat:
+\eqdef{G32.1}{\begin{aligned}g_j(X)&\coloneqq[\xi^j]\frac1{(1-X-X\xi)(1+(1-X)\xi)},\\h_j(A,B)&\coloneqq\sum_{d=0}^j A^{j-d}B^d.\end{aligned}}
+Take $X,\xi,A,B$ independent; extract coefficients of $g_j$ in formal expansion in $\mathbb Q(X)[[\xi]]$.
+\head{Repeated formulas}\eqdef{G17.1}{\begin{aligned}g_j(X)&\coloneqq[\xi^j]\frac1{(1-X-X\xi)(1+(1-X)\xi)},\\G(z)&\coloneqq\det[g_{j-1}(z_i)]_{i,j=1}^k.\end{aligned}}
+\eqdef{G37.1}{h_j(A,B)\coloneqq\sum_{d=0}^j A^{j-d}B^d}
+
+\needspace{5\baselineskip}\subsection*{KSTAIR -- Staircase exponents and terminal determinant}\hypertarget{thm-KSTAIR}{}
+\textbf{Statement.} $\det[g_{j-1}(z_i)]=\operatorname{ASym}[\prod_{i<j}D(z_i,z_j)\prod_i\bar z_i^{-i}]$.
+
+
+{\small\textit{Uses: }\T{KALT}, \T{BS}}\par
+
+\textbf{Proof.} Put $a_i=z_i/u_i, b_i=-u_i$. By definition,
+\fiteq{
+ g_j(z_i)=u_i^{-1}[s^j]\frac1{(1-a_is)(1-b_is)}=u_i^{-1}h_j(a_i,b_i).
+}
+By KALT and $a_j-b_i=(z_j+u_i u_j)/u_j=D(z_i,z_j)/u_j$,
+\fiteq{
+ \det[g_{j-1}(z_i)]
+ =\operatorname{ASym}\left[\prod_i u_i^{-1}\prod_{i<j}(a_j-b_i)\right]
+ =\operatorname{ASym}\left[D_+\prod_i u_i^{-i}\right].
+}\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{KTRI -- Reflected Vandermonde}\hypertarget{thm-KTRI}{}
+\textbf{Statement.} $\mathcal R[\Delta(z)\prod_i\bar z_i^{k-1}(1-Qz_i)]=Q\Delta(v)\prod_i(1-2z_i)$.
+
+
+{\small\textit{Uses: }\T{BD}, \T{BCB}}\par
+
+\textbf{Proof.} $\Delta(z)=\det[z_i^j]_{0\le j<k}$. Applying the reflection difference in each row gives column $j$:
+\fiteq{
+ v_i^j\{u_i^{k-1-j}(1-Qz_i)-z_i^{k-1-j}(1-Qu_i)\}.
+}
+Put $D_n(v)=(u^n(1-Qz)-z^n(1-Qu))/(u-z)$ ($v=zu$).
+By $z^2=z-v,u^2=u-v$,
+$D_0=Q, D_1=1,D_{n+2}=D_{n+1}-vD_n$. 
+Induction gives $D_n(0)=1$ ($n\ge1$) and $\deg_vD_n\le n$.
+Extract $u_i-z_i$ from the rows. Column $j<k-1$ is $v^jD_{k-1-j}(v)$, with lowest power $j$ having coefficient one and highest power $\le k-1$. The last column is $Qv^{k-1}$. Hence the coefficient matrix is triangular with diagonal $(1,\ldots,1,Q)$.
+\fiteq{
+ \det[v_i^j D_{k-1-j}(v_i)]=Q\det[v_i^j]=Q\Delta(v).
+}\hfill$\square$
+
+
+\section{G33 -- Collision and endpoint computations}
+
+
+Let $m,h,a,b\in\mathbb N$, $k\ge2$ and $n\coloneqq k+h$, $\ell\coloneqq m+k$. Take $P,Q,y,s_1,\ldots,s_{k-2}$ independent, put $K\coloneqq\mathbb Q(s_1,\ldots,s_{k-2})$; for $k=2$ put $K=\mathbb Q$. Choose $c\in\{1,2,3\}$ and define $x\coloneqq T_c(y)\in\mathbb Q(y)$. The map $T_c$ is a branch of (G12.5); the coordinate list is $(z_1,\ldots,z_k)\coloneqq(x,y,s_1,\ldots,s_{k-2})$.
+
+Use $F_r$ of (G12.3), $B$ of (G12.4), $Z,g_j,v(z),b_P$ of G12. Here $v(z)$ is univariate polynomial. Define invariants, remaining row values and column counts by
+\eqdef{G33.1}{u\coloneqq v(y),\quad v\coloneqq v(x),\quad w\coloneqq1/(uv),\qquad
+V_i\coloneqq v(s_i)\ (1\le i\le k-2),\quad V\coloneqq(V_1,\ldots,V_{k-2}),\quad
+q\coloneqq\lfloor k/2\rfloor,\ d\coloneqq k-q}
+We have $u,v,w\in\mathbb Q(y)$, $V_i\in K$ and $q,d\in\mathbb N$. Write $F$ for $F_k(u,v,V_1,\ldots,V_{k-2})$, and $F_{k-2}(V)$ for the same formula on remaining $k-2$ arguments. At $k=2$ set $F_0=1$.
+
+Use $S_c(y)$ and $r_c(y)$ of (G20.1), $[a,b]$ of (G12.1), localization $\mathcal A=K[y,1/y,1/(1-y)]$ of (G26.3). Local endpoint variable $e$ of (G26.4); use $O(e^j)$ and joint-origin regularity of (G20.2).
+
+In univariate formulas take $z$ new. Define the row vector and R21 quantities
+\eqdef{G33.2}{\mathbf g(z)\coloneqq(g_0(z),\ldots,g_{k-1}(z))\in\mathbb Q(z)^k,\qquad
+j_0\coloneqq J(u)\in\mathbb Q(y)}
+Use $J$ and $t=P(P-1)$ of (G12.2). In $J(X)$ of R21 take $X$ new over $K(y)$.
+
+For R23 first compute with $s$ independent of $y$ then substitute each $s_i$. Define
+\eqdef{G33.3}{V_s\coloneqq v(s)\in\mathbb Q[s],\quad H_s\coloneqq(V_s-u)(V_s-v)(V_s-w)\in\mathbb Q(y)[s],\quad
+U_*\coloneqq(1-2x)(1-2y)(u-v)\in\mathbb Q(y)}
+In R23 abbreviate $V_s$ by $V$ and define $A_s,L_s\in\mathbb Q(y)[s]$ in that lemma's table.
+\head{Repeated formulas}\eqdef{G12.5}{T_1(y)\coloneqq\frac1y,\qquad T_2(y)\coloneqq1-\frac1y,\qquad
+T_3(y)\coloneqq\frac1{1-y}\qquad\bigl(T_c\in\mathbb Q(y),\ c\in\{1,2,3\}\bigr)}
+\eqdef{G12.3}{F_r(u_1,\ldots,u_r)\coloneqq
+\frac{(-1)^{q_r(q_r-1)/2}\prod_{i=1}^r u_i^{r-2}}
+{\Delta_r(u)\prod_{i=1}^r b_P(u_i)}
+\det\Big[(1-tu_i^2)J(u_i)^j\ (0\le j<q_r)\ \big|\ u_iJ(u_i)^j\ (0\le j<d_r)\Big]}
+\eqdef{G12.4}{B(x,y)\coloneqq(1-xy)(1-x+xy)(1-y+xy),\qquad
+U\coloneqq\frac{\Lambda^{h+1}F_k(v(z_1),\ldots,v(z_k))Z\det[g_{j-1}(z_i)]_{i,j=1}^k}
+{\prod_{i=1}^k(1-Qz_i)\prod_{i<j}B(z_i,z_j)}}
+\eqdef{G20.1}{S_c(y)\coloneqq\frac1{B_x(T_c(y),y)},\qquad
+r_c(y)\coloneqq\operatorname{res}_{x=T_c(y)}[a,b]U}
+\eqdef{G12.1}{[a,b]A\coloneqq[\delta^b]\bigl([\eta^a]A(1+\eta,1+\delta,z_1,\ldots,z_k)\bigr)}
+\eqdef{G26.3}{\mathcal A\coloneqq K[y,1/y,1/(1-y)]
+=\left\{\frac{p(y)}{y^i(1-y)^j}\ \middle|\ p\in K[y],\ i,j\in\mathbb N\right\}}
+\eqdef{G26.4}{e\coloneqq\begin{cases}y&c=1,2,\\1-y&c=3\end{cases}}
+\eqdef{G20.2}{A=O(e^j)\quad\Longleftrightarrow\quad e^{-j}A\text{ is regular at }e=0\text{}}
+\eqdef{G12.2}{t\coloneqq P(P-1)\in\mathbb Q[P],\qquad J(X)\coloneqq\frac{(1-X)^3}{X^2}\in\mathbb Q(X),\qquad
+q_r\coloneqq\lfloor r/2\rfloor,\quad d_r\coloneqq r-q_r}
+
+\needspace{5\baselineskip}\subsection*{R21 -- Two-row collision reduces the width}\hypertarget{thm-R21}{}
+\textbf{Statement.} At $x=T_c(y)$, with the invariants of (G33.1), $F_k(u,v,V)=(-1)^k(uv)^{k-2}(1+tuv)F_{k-2}(V)\prod_i(V_i-w)/(b_P(u)b_P(v))$.
+
+
+{\small\textit{Uses: }\T{BD}}\par
+
+\textbf{Proof.} The expression $J(v(y))=(y^2-y+1)^3/(y^2(1-y)^2)$ is invariant under $y\mapsto1-y,1/y$. Hence $J(u)=J(v)=j_0$ and $u\ne v$. The leading coefficient of $X^2(J(X)-j_0)$ is $-1$ and the constant term is one, so the third root is $w=(uv)^{-1}$.
+\fiteq{
+ J(X)-j_0=-\frac{(X-u)(X-v)(X-w)}{X^2}.
+}
+In both blocks of $H_k$ subtract $j_0$ times the preceding column from each column $j\ge1$, in decreasing order. The first two rows vanish except in the leading column of each block. The two-row minor is
+$(1-tu^2)v-(1-tv^2)u=(v-u)(1+tuv)$. 
+Moving the leading column of the second block to the second column contributes sign $(-1)^{q-1}$.
+Extract $J(V_i)-j_0$ from the remaining rows:
+\fiteq{
+ H_k(t)=(-1)^{q-1}(v-u)(1+tuv)\left(\prod_i(J(V_i)-j_0)\right)H_{k-2}(t).
+}
+$\Delta(u,v,V)=(v-u)\Delta(V)\prod_i(V_i-u)(V_i-v)$, 
+Using $\sigma_k/\sigma_{k-2}=(-1)^{q-1}$,
+\fiteq{
+ F_k(u,v,V)=(-1)^k(uv)^{k-2}\frac{1+tuv}{b_P(u)b_P(v)}F_{k-2}(V)\prod_i(V_i-w).
+}
+For $k=2$ the empty product and determinant are both one. The formal proof compares squares using $A^2=B^2\Rightarrow A=\pm B$; the sign does not affect subsequent degree and divisibility estimates.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R22 -- Reflection and permutation factors of the alternant}\hypertarget{thm-R22}{}
+\textbf{Statement.} There are $N\ge0$ and a polynomial $p$ over the marking ring such that $Z=\prod_i(1-2z_i)\Delta(v)p(v)/\prod_i v_i^N$.
+
+
+{\small\textit{Uses: }\T{BD}}\par
+
+\textbf{Proof.} Put $A(z)=z^{2-\ell}(1-Pz)(1-Qz)$ and $N=\ell$:
+\fiteq{
+ H=\prod_i v_i^N Z=\det\left[v_i^N\bigl(A(z_i)z_i^j-A(1-z_i)(1-z_i)^j\bigr)\right]_{0\le j<k}.
+}
+Each entry is polynomial and changes sign under $z_i\mapsto1-z_i$. With $Y_i=z_i-1/2$ it is odd, so
+$v_i^N(A(z_i)z_i^j-A(1-z_i)(1-z_i)^j)=(1-2z_i)f_j(v_i)$, 
+$f_j\in\mathbb Q[P,Q][X]$ ($Y_i^2=1/4-v_i$) . 
+Divide $f_j(X)$ by $\prod_i(X-v_i)$ and let the remainder be $\sum_{d<k}c_{dj}X^d$:
+\fiteq{
+ H=\prod_i(1-2z_i)\det[f_j(v_i)]
+ =\prod_i(1-2z_i)\Delta(v)\det[c_{dj}].
+}
+This is an explicit formula for $p=\det[c_{dj}]$. Alternatively $H/\prod_i(1-2z_i)$ is reflection invariant and alternating under permutations, hence an alternating polynomial in $v$ divisible by $\Delta(v)$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R23 -- Third-coordinate factor identity}\hypertarget{thm-R23}{}
+\textbf{Statement.} For $H_s=(V-u)(V-v)(V-w)$, $A_sH_s=B(x,s)B(y,s)L_s$ with the branch expressions calculated below. Also $U_*S_c\in K[y,y^{-1},(1-y)^{-1}]$.
+
+
+\textbf{Proof.} $a=s-y,b=s+y-1,d=sy-1,p=sy-s+1,q=sy-s-y,r=sy-y+1$. 
+In every branch $\{u,v,w\}=\{y(1-y),(y-1)/y^2,-y/(y-1)^2\}$ (the order depends on the branch). Therefore
+\fiteq{
+ V-y(1-y)=-ab,\quad V-(y-1)/y^2=-dr/y^2,\quad
+ V+y/(y-1)^2=-pq/(y-1)^2,
+ \qquad H_s=-abdpqr/(y^2(y-1)^2).
+}
+$B(y,s)=-dpr$, and the three $B(T_c(y),s)$ are respectively $abq/y^3,apq/y^3,abr/(y-1)^3$.
+Consequently
+\fiteq{
+ \frac{H_s}{B(x,s)B(y,s)}=
+ \begin{cases}y/(y-1)^2&c=1,\\ yb/((y-1)^2p)&c=2,\\ (y-1)q/(y^2r)&c=3.\end{cases}
+}
+Multiply by $s-T_3(y)=p/(y-1)$ and $s-T_2(y)=r/y$ to obtain the required $L_s$ (simplifying branches two and three).
+\par Also substitute $u-v=(y-x)(1-y-x)$ and $S_c=1/B_x(T_c(y),y)$:
+\fiteq{
+ U_*S_c=
+ \begin{cases}
+ (y-1)(y+1)(y^2-y+1)/y^3&c=1,\\
+ (y-1)(y+1)(2y-1)/y^3&c=2,\\
+ -y(y-2)(y+1)/(1-y)^2&c=3 .
+ \end{cases}
+}
+All denominators are powers of the endpoints. For example, in branch one the factors $1-2x=(y-2)/y$ and $1-2y=-(2y-1)$ cancel both exceptional denominators of $S_1$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R24 -- Simultaneous terminal divided differences}\hypertarget{thm-R24}{}
+\textbf{Statement.} For $c=2,3$, set $z_*=T_3(y),T_2(y)$ respectively. The terminal determinant is $H\prod_i(s_i-z_*)$ with $H\in K[y,y^{-1},(1-y)^{-1}]$. For $c=1$ the determinant itself belongs to this localization.
+
+
+{\small\textit{Uses: }\T{BD}, \T{BS}}\par
+
+\textbf{Proof.} Put $A=z/(1-z), B=-(1-z)$. By $g_j=(1-z)^{-1}\sum_{a=0}^j A^a B^{j-a}$ and $(1-z)(A-B)=1-v(z)$,
+\fiteq{
+ (1-v(z))g_j(z)=A^{j+1}-B^{j+1}.
+}
+At the three points $z=(y,T_2(y),T_3(y))$ the pairs $(A,B)$ are
+\fiteq{
+ (y/(1-y),y-1),\quad(y-1,-1/y),\quad(-1/y,y/(1-y)).
+}
+Hence $\sum_z(1-v(z))\mathbf g(z)=0$, and $\mathbf g(z_*)$ is a linear combination of $\mathbf g(x),\mathbf g(y)$.
+Subtract $\mathbf g(z_*)$ from each row $s_i$. Writing $g_j(z)=N(z)/(1-z)^d$,
+\fiteq{
+ \frac{g_j(s)-g_j(z_*)}{s-z_*}=
+ \frac{N(s)(1-z_*)^d-N(z_*)(1-s)^d}{(s-z_*)(1-s)^d(1-z_*)^d}.
+}
+The numerator vanishes at $s=z_*$ and is divisible by $s-z_*$. The factors $1-z_*,1-x$ are products or reciprocals of endpoint factors, and $1-s_i$ is a unit in $K$. Every difference quotient belongs to $\mathcal A=K[y,y^{-1},(1-y)^{-1}]$.
+\fiteq{
+ \det[g_{j-1}(z_i)]=\left(\prod_i(s_i-z_*)\right)\det\left[\mathbf g(x);\mathbf g(y);\frac{\mathbf g(s_i)-\mathbf g(z_*)}{s_i-z_*}\right].
+}
+For $c=1$ the original rows already belong to $\mathcal A$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R25 -- Joint-origin bounds for two factors}\hypertarget{thm-R25}{}
+\textbf{Statement.} With the local endpoint variable of R18, $F=O(e^{3-k})$, $FZ=O(e^{2-2k})$. After removing the specified powers both are regular at the joint origin $(e,\eta,\delta)$.
+
+
+{\small\textit{Uses: }\T{R21}}\par
+
+\textbf{Proof.} For all branches,
+$u=e(1-e),v=-(1-e)/e^2,uv=-(1-e)^2/e,w=-e/(1-e)^2$. 
+\fiteq{
+ \begin{aligned}
+ e(1+tuv)&=(1-P(1-e))(1+(P-1)(1-e)),\\
+ \frac{1+tuv}{b_P(u)}&=\frac{1+(P-1)(1-e)}{e(1-Pe)},\\
+ e^2b_P(v)&=e^2(1-P)-P^2(1-e).
+ \end{aligned}
+}
+The factors $1-Pe$ and $e^2b_P(v)$ are nonzero at the joint origin. In R21 the denominator factors $b_P(V_i),V_i-V_j$ of $F_{k-2}$ are also nonzero there, and $\prod_i(V_i-w)$ is regular.
+$F=O(e^{(2-k)-1+2})=O(e^{3-k})$. 
+\par In each reflected term of $Z$, the factors at x are unit multiples of $x,1-x=O(e^{-1})$, and the $y$ branch is $e$ or $1-e$.
+Thus the one-body factor $z^{2-\ell}(1-Pz)(1-Qz)$ at $x$ is $O(e^{\ell-4})$, and at $y$ it is $O(e^{2-\ell})$.
+Since the $k-1$ differences in $\Delta$ involving $x$ are $O(e^{-1})$,
+\fiteq{
+ Z=O(e^{\ell-4+2-\ell-(k-1)})=O(e^{-k-1}),\quad FZ=O(e^{2-2k}).
+}
+After stripping the powers of $e$ from the denominators the values at the joint origin are nonzero, so the same bound applies to all marking degrees.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{R26 -- Terminal determinant endpoint bound}\hypertarget{thm-R26}{}
+\textbf{Statement.} At the same endpoint, $\det[g_{j-1}(z_i)]=O(e^{2-k})$.
+
+
+{\small\textit{Uses: }\T{R24}, \T{BD}}\par
+
+\textbf{Proof.} Use the formula of R24,
+$(1-v(z))g_j=(z/(1-z))^{j+1}-(-(1-z))^{j+1}$.
+Since $x=O(e^{-1})$ is times a unit, $g_j(x)=O(e^{2-(j+1)})=O(e^{1-j})$.
+For $c=1,2$ the row of $y=e$ and the other rows are regular, giving $\det g=O(e^{2-k})$.
+For $c=3$, $y=1-e,x=1/e$ and $-(1-x)=y/(1-y)$. Multiply the rows by $1-v(x),1-v(y)$ and replace the former by their sum. Entry $j$ becomes
+\fiteq{
+ (x/(1-x))^{j+1}-(-(1-y))^{j+1}=O(1).
+}
+The entries in the latter row are $O(e^{-(j+1)})$, giving the new determinant order $O(e^{-k})$.
+The restoring factors are $(1-v(x))^{-1}=O(e^2)$ and $(1-v(y))^{-1}=O(1)$. Thus $\det g=O(e^{2-k})$.\hfill$\square$
+
+
+\section{G34 -- Deletion coefficient identities}
+
+
+Let $I=\{1,\ldots,b\}$ and $x_i$ independent, $K_{ij}=(x_j-x_i)/C(x_i,x_j)$ and $V(I)=\operatorname{Pf}[K;1]$ (bordered by ones in odd size).\eqdef{G34.1}{\begin{gathered}\varepsilon\coloneqq(-1)^b,\qquad A\coloneqq\prod_{i\in I}x_i,\\ s_i\coloneqq\frac{1-x_i}{x_i}\prod_{j\ne i}\frac{D(x_i,x_j)}{S(x_i,x_j)},\qquad u_j\coloneqq\frac{1+x_j}{x_j}\prod_{l\ne j}\frac{1-x_lx_j}{x_j-x_l},\\ h_i\coloneqq(-1)^{i-1}V(I\setminus\{i\}).\end{gathered}}
+
+\needspace{5\baselineskip}\subsection*{EFRA -- Deletion coefficient identities}\hypertarget{thm-EFRA}{}
+\textbf{Statement.} $\sum_j u_j=1-\varepsilon/A$ and $\varepsilon\sum_jK_{ij}u_j+s_i=\varepsilon+A^{-1}$.
+
+
+{\small\textit{Uses: }\T{BT}}\par
+
+\textbf{Proof.} Put $R(T)=\prod_j(1-x_j T)/(T-x_j)$ and $\varepsilon=(-1)^b,A=\prod_jx_j$. The simple pole coefficients and value at infinity give
+\fiteq{
+ R(T)=\varepsilon A+\sum_j\frac{x_j(1-x_j)u_j}{T-x_j}.
+}
+One may also check this by BT: after clearing denominators the difference is zero at $b$ nodes and its leading term vanishes.
+Subtract $R(1)=1,R(0)=\varepsilon/A$ to obtain $\sum_j u_j=1-\varepsilon/A$.
+Put $B=\varepsilon/A$ and $U(T)=\sum_j u_j/(T-x_j)$.
+\fiteq{
+ U(T)=\frac{R(T)}{T(1-T)}-\frac BT+\frac1{T-1}
+}
+(The finite pole residues agree, and the difference vanishes at infinity.) With $c=x_i,l=1-c,J=1-c+c^2$,
+and $\alpha=(1-c^2)/J,\beta=-c(2-c)/J$,
+\fiteq{
+ K(c,z)=\frac{z-c}{(1-cz)(c+lz)}=\frac\alpha{1-cz}+\frac\beta{c+lz},\qquad
+ \sum_j K_{ij}u_j=\frac\alpha c U(1/c)-\frac\beta l U(-c/l).
+}
+$R(1/c)=0$ and $R(-c/l)=\varepsilon J s_i/(l(2-c))$ (each ratio is $-D(c,x_j)/S(c,x_j)$).
+\fiteq{
+ U(1/c)/c=-B+1/l,\qquad U(-c/l)/l=-lR(-c/l)/c+B/c-1.
+}
+Substitute, using $-\alpha-\beta/c=1,\ \alpha/l+\beta=1,\ \beta l R(-c/l)/c=-\varepsilon s_i$:
+$\sum_j K_{ij}u_j=1+B-\varepsilon s_i$. 
+\par Formal interpolation route: divide $\prod_j(T-x_j)-\prod_j(1-x_jT)$ by $T-1$ to get a polynomial of degree at most $b-1$. Evaluate at $T=x_j$ and interpolate at $T=0$ to obtain the first formula.
+For the second formula put $S=I\setminus i,\ e=(-1)^{|S|},\ b'=e/\prod_{j\in S}x_j,\ F=\prod_{j\in S}D(c,x_j)/S(c,x_j)$ and $Z=\sum_{j\in S}u_j^S/(c+lx_j)$.
+Apply the first formula to $S$ and $S\cup\{-c/l\}$:
+\fiteq{
+ \frac cl(1-b')+\frac{1-2c}{l}Z+\frac{2c-1}{c}eF=1-b'l/c
+ \ \Rightarrow\ Z=1-b'/c+elF/c .
+}
+Restoring $u_j=u_j^S(1-cx_j)/(x_j-c)$ and $\varepsilon=-e,s_i=lF/c,A=c\prod_{j\in S}x_j$ yields the second formula.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{EPCO -- Contraction of Pfaffian cofactors}\hypertarget{thm-EPCO}{}
+\textbf{Statement.} For even $b$, $\sum_i h_i=0$ and $\sum_i h_iK_{ij}=V(I)$; for odd $b$, $\sum_i h_i=V(I)$ and $\sum_i h_iK_{ij}=0$ for every $j$.
+
+
+{\small\textit{Uses: }\T{BP}}\par
+
+\textbf{Proof.} For odd $b$,
+\fiteq{
+ \operatorname{Pf}[K;y]=\sum_i(-1)^{i-1}y_i V(I\setminus i)=\sum_i h_i y_i.
+}
+For $y_i=1$ the value is $V(I)$; for $y_i=K_{ij}$ the Pfaffian vanishes by swapping the duplicated row/column $j$ and the auxiliary row/column.
+For even $b$, append two points to $K$ with $K_{i*}=1$, $K_{i+}=y_i$ and $K_{*+}=0$ to obtain $\operatorname{Pf}W=\sum_i h_i y_i$.
+For $y_i=1$, columns $*,+$ coincide, giving zero. For $y_i=K_{ij}$, change $K_{*+}$ to $K_{*j}=-1$ to obtain $W'$; then $j,+$ are duplicated, so
+\fiteq{
+ 0=\operatorname{Pf}W'=\operatorname{Pf}W-\operatorname{Pf}K=\sum_i h_iK_{ij}-V(I).
+}
+The sign of expansion along the final adjacent pair is positive.\hfill$\square$
+
+
+\section{G35 -- Two-determinant identities}
+
+
+
+In KIOTZ take $p\in\mathbb N$ satisfying $n\in\mathbb N$, $n=2p$; field $\mathbb F$ containing $\mathbb Q$; $x_1,\ldots,x_n$ independent. Use $A_i,B_i\in\mathbb F^2$, minors $[A_i,A_j]$, $U(A),U(B)\in\mathbb F[x_1,\ldots,x_n]$ and $W\in\mathbb F(x_1,\ldots,x_n)^{n\times n}$ of (G18.1)--(G18.3). For $n=0$ empty values are $1$.
+
+In K14 take width $k\in\mathbb N$ and independent $z_1,\ldots,z_k$, put $u_i\coloneqq1-z_i$, $v_i\coloneqq z_i(1-z_i)$. Expression $F_0$ is (G05.9) at $P=0$; use $r,s,J_i,\sigma_k,H_k(T)$ of (G10.3)--(G10.4). Extend to empty width by $F_0\coloneqq1$, $H_0(T)\coloneqq1$ and $\Delta(\varnothing)\coloneqq1$.
+
+Take independent $x$ and define unmarked rational function $X\in\mathbb Q(x)$ and evaluated $X_i\in\mathbb Q(z_1,\ldots,z_k)$ by
+\eqdef{G35.1}{X(x)\coloneqq x-\frac12+\frac{2x-1}{x(1-x)},\qquad X_i\coloneqq X(z_i)}
+Here $X(x)$ is the K14 coordinate function; univariate $X\coloneqq x_n$ in KIOTZ is different local notation. See G38, G39.
+\head{Repeated formulas}\eqdef{G18.1}{\begin{aligned}A_i&\coloneqq(a_i,b_i),\qquad B_i\coloneqq(c_i,d_i),\\{}[A_i,A_j]&\coloneqq a_ib_j-b_ia_j,\qquad p\coloneqq\lfloor n/2\rfloor,\qquad q\coloneqq n-p.\end{aligned}}
+\eqdef{G18.2}{\begin{aligned}U(A)&\coloneqq\det\left[a_ix_i^j\ (0\le j<p)\ \middle|\ b_ix_i^j\ (0\le j<q)\right]_{i=1}^n,\\U(B)&\coloneqq\det\left[c_ix_i^j\ (0\le j<p)\ \middle|\ d_ix_i^j\ (0\le j<q)\right]_{i=1}^n.\end{aligned}}
+\eqdef{G18.3}{\begin{aligned}W_{ij}&\coloneqq\frac{[A_i,A_j][B_i,B_j]}{x_j-x_i}\ (i\ne j),\qquad W_{ii}\coloneqq0,\\\Delta(x)&\coloneqq\prod_{i<j}(x_j-x_i).\end{aligned}}
+\eqdef{G10.3}{\begin{aligned}r&\coloneqq\lfloor k/2\rfloor,\qquad s\coloneqq k-r,\qquad \sigma_k\coloneqq(-1)^{r(r-1)/2},\\J(X)&\coloneqq\frac{(1-X)^3}{X^2},\qquad J_i\coloneqq J(v_i).\end{aligned}}
+\eqdef{G10.4}{H_k(T)\coloneqq\det\left[(1-Tv_i^2)J_i^j\ (0\le j<r)\ \middle|\ v_iJ_i^j\ (0\le j<s)\right]_{i=1}^k}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{KIOTZ -- Even two-determinant identity}\hypertarget{thm-KIOTZ}{}
+\textbf{Statement.} For $n=2p$, $\Delta(x)\operatorname{Pf}W=U(A)U(B)$, a specialization of the Ishikawa--Okada--Tagawa--Zeng identity.
+
+
+{\small\textit{Uses: }\T{BT}, \T{BP}, \T{BD}}\par
+
+\textbf{Proof.} For $n=0$ both sides equal one. Induct with $n=2p\ge2$. Vary only $X=x_n$:
+\fiteq{
+ \deg_X(U(A)U(B))\le2(p-1),\qquad
+ \deg_X(\Delta(x)\operatorname{Pf}W)\le(n-1)-1=n-2.
+}
+The latter bound holds since each matching has exactly one denominator involving $X-x_j$. At $X=x_j$ ($1\le j<n$), only the edge $(j,n)$ term remains on the left. The signs $(-1)^{j+1}$ of the edge and $(-1)^{n-1-j}$ of the factor in $\Delta$ multiply to one. Therefore
+\fiteq{
+ \left.\Delta(x)\operatorname{Pf}W\right|_{X=x_j}
+ =[A_j,A_n][B_j,B_n]\prod_{i\ne j,n}(x_i-x_j)^2
+ (\Delta\operatorname{Pf}W)_{\widehat{j,n}} .
+}
+In the two determinants on the right transform $x_i^h$ ($h\ge1$) in both blocks into $(x_i-x_j)x_i^{h-1}$. Only the constant columns remain in rows $j,n$; expand in those rows:
+\fiteq{
+ \left.U(A)U(B)\right|_{X=x_j}=
+ [A_j,A_n][B_j,B_n]\prod_{i\ne j,n}(x_i-x_j)^2 U(A)_{\widehat{j,n}}U(B)_{\widehat{j,n}}.
+}
+The two-row cofactor signs are equal, so their product is positive. By induction equality holds at $n-1$ nodes, and BT (degree $\le n-2$) proves the identity.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{K14 -- The unmarked initial factor}\hypertarget{thm-K14}{}
+\textbf{Statement.} $F_0=\sigma_k(\prod_i v_i^{k-2})H_k(0)/\Delta(v)$. In particular it is invariant under each reflection.
+
+
+{\small\textit{Uses: }\T{KIOTZ}, \T{BD}, \T{BP}}\par
+
+\textbf{Proof.} Put $X(x)=(2x-1)(v(x)+2)/(2v(x))$ and $X_i=X(z_i)$. Expansion gives
+\fiteq{
+ X_i^2=J(v_i)-27/4,\qquad
+ (y-x)v(x)v(y)(X(x)+X(y))=-(v(y)-v(x))C(x,y).
+}
+Apply the latter identity to the Pfaffian edges and the outer $\prod C/\Delta(z)$, extracting $v_i^{-1}$ from each matching (the odd auxiliary column is $v_i$). Since $(-1)^{e+r}=1$,
+\fiteq{
+ F_0=\frac{\prod_i v_i^{k-2}}{\Delta(v)}\prod_{i<j}(X_i+X_j)
+ \operatorname{Pf}\left[\frac{v_j-v_i}{X_i+X_j};v_i\right].
+}
+For $k=2r$ substitute $x_i=X_i^2,A_i=(1,X_i),B_i=(1,v_i)$ in KIOTZ.
+$U(A)=\sigma_k\Delta(X)$ (the sign $\sigma_k$ of reordering the column exponents $0,2,\ldots,2r-2,1,3,\ldots,2r-1$); $U(B)=H_k(0)$ (by column transformations $X_i^2=J_i-27/4$).
+Since $\Delta(X^2)=\Delta(X)\prod_{i<j}(X_i+X_j)$,
+\fiteq{
+ \prod_{i<j}(X_i+X_j)\operatorname{Pf}\left[\frac{v_j-v_i}{X_i+X_j}\right]=\sigma_k H_k(0).
+}
+For $k=2r+1$ apply this even identity with $X,v$ still independent and $X_*=R,v_*=0$.
+In the limit after multiplying by $R^{-2r}$, the additional product is $R^{2r+1}$ and multiplying the auxiliary column by $R$ yields $-v_i$. The added determinant row has $R^{2r}$ only in the last column of the first block, with cofactor sign $(-1)^{r+1}$.
+Move the minus sign out of the auxiliary column and use $(-1)^r\sigma_{k+1}=\sigma_k$. Replace $X_i^2=J_i-27/4$ by $J_i$ in the remaining columns to obtain the odd-width formula.\hfill$\square$
+
+
+\section{G36 -- Pfaffian update and specialization}
+
+
+
+For KNODE and KODD let $k\in\mathbb N$, $k\ge1$; take $P,z_1,\ldots,z_k$ independent in $\mathbb Q(P,z_1,\ldots,z_k)$. For $i\in\{1,\ldots,k\}$ set $u_i\coloneqq1-z_i$, $v_i\coloneqq z_i(1-z_i)$. Use $D,E,S,C$, $\Delta$, $F_P,K_{ij},d_i$ of (G05.2)--(G05.3),(G05.9), and $N_P,t,b_P,V,L,r,s,J,J_i,\sigma_k,H_k$ of (G10.1)--(G10.4).
+
+KLIN works for general skew matrices. Let $k\in\mathbb N$, field $\mathbb F$ containing $\mathbb Q$, skew matrix $K=(K_{ij})\in\mathbb F^{k\times k}$, independent $d_1,\ldots,d_k$ over $\mathbb F$. Degree is total degree in $d_i$ over polynomial ring $\mathbb F[d_1,\ldots,d_k]$. Use bordered notation $\operatorname{Pf}[K;1+d_i]$ of G18.
+
+Let $I$ be a finite set of naturals, power set $\mathcal P(I)$, commutative ring $R$ containing $\mathbb Q$, and functions $f:I\to R$ and $A:\mathcal P(I)\to R$. Define deletion operator $D_fA:\mathcal P(I)\to R$ by
+\eqdef{G36.1}{(D_fA)(S)\coloneqq\sum_{j\in S}(-1)^{|\{i\in S:i<j\}|}f(j)A(S\setminus\{j\})\qquad(S\subseteq I)}
+The operator $D_1$ uses constant $f(j)\coloneqq1$. In KLIN take $I\coloneqq\{1,\ldots,k\}$ and $R\coloneqq\mathbb F[d_1,\ldots,d_k]$, with $D_d$ using $f(j)\coloneqq d_j$. Composition $D_fD_gA$ applies $D_g$ then $D_f$.
+\head{Repeated formulas}\eqdef{G10.1}{\begin{aligned}t&\coloneqq P(P-1),& b_P(X)&\coloneqq1-P+P^2X,\\N_P&\coloneqq F_P\prod_{i=1}^k b_P(v_i),&F_0&\coloneqq F_P\big|_{P=0}.\end{aligned}}
+\eqdef{G10.2}{\begin{aligned}V(X,Y)&\coloneqq X+Y-3XY+X^2Y^2,\\L_{ij}&\coloneqq\frac{(v_i-v_j)(1+t v_i v_j)}{V(v_i,v_j)}\ (i\ne j),\qquad L_{ii}\coloneqq0.\end{aligned}}
+\eqdef{G10.3}{\begin{aligned}r&\coloneqq\lfloor k/2\rfloor,\qquad s\coloneqq k-r,\qquad \sigma_k\coloneqq(-1)^{r(r-1)/2},\\J(X)&\coloneqq\frac{(1-X)^3}{X^2},\qquad J_i\coloneqq J(v_i).\end{aligned}}
+\eqdef{G10.4}{H_k(T)\coloneqq\det\left[(1-Tv_i^2)J_i^j\ (0\le j<r)\ \middle|\ v_iJ_i^j\ (0\le j<s)\right]_{i=1}^k}
+\eqdef{G05.9}{\begin{aligned}
+K_{ii}&\coloneqq0,&K_{ij}&\coloneqq\frac{z_j-z_i}{C(z_i,z_j)}\quad(i\ne j),\\
+d_i&\coloneqq\frac{P(1-z_i)}{1-P(1-z_i)}\prod_{j\ne i}\frac{D(z_i,z_j)}{S(z_i,z_j)},\\
+B_{ij}&\coloneqq K_{ij}+d_i-d_j&&\text{($k$ even)},\\
+B_{ij}&\coloneqq K_{ij},\quad B_{i,*}\coloneqq1+d_i,\quad B_{*,i}\coloneqq-1-d_i,\quad B_{*,*}\coloneqq0&&\text{($k$ odd)},\\
+F_P&\coloneqq\frac{\prod_{i<j}C(z_i,z_j)}{\Delta(z)\prod_i(1-Pz_i)}\operatorname{Pf}B.
+\end{aligned}}
+\eqdef{G18.1}{\begin{aligned}A_i&\coloneqq(a_i,b_i),\qquad B_i\coloneqq(c_i,d_i),\\{}[A_i,A_j]&\coloneqq a_ib_j-b_ia_j,\qquad p\coloneqq\lfloor n/2\rfloor,\qquad q\coloneqq n-p.\end{aligned}}
+\eqdef{G18.2}{\begin{aligned}U(A)&\coloneqq\det\left[a_ix_i^j\ (0\le j<p)\ \middle|\ b_ix_i^j\ (0\le j<q)\right]_{i=1}^n,\\U(B)&\coloneqq\det\left[c_ix_i^j\ (0\le j<p)\ \middle|\ d_ix_i^j\ (0\le j<q)\right]_{i=1}^n.\end{aligned}}
+\eqdef{G18.3}{\begin{aligned}W_{ij}&\coloneqq\frac{[A_i,A_j][B_i,B_j]}{x_j-x_i}\ (i\ne j),\qquad W_{ii}\coloneqq0,\\\Delta(x)&\coloneqq\prod_{i<j}(x_j-x_i).\end{aligned}}
+
+\needspace{5\baselineskip}\subsection*{KLIN -- Affine Pfaffian update}\hypertarget{thm-KLIN}{}
+\textbf{Statement.} The even Pfaffian $\operatorname{Pf}[K_{ij}+d_i-d_j]$ and odd bordered Pfaffian $\operatorname{Pf}[K;1+d_i]$ have total degree at most one in the $d_i$.
+
+
+{\small\textit{Uses: }\T{BP}}\par
+
+\textbf{Proof.} For odd $b$ there is one edge involving the auxiliary point, so the expression is affine-linear. For even size fix the set of vertices $S$ belonging to updated edges in the Pfaffian expansion. Up to sign their sum is
+$\operatorname{Pf}[d_i-d_j]_{i,j\in S}$. 
+If $|S|=2a\ge4$, fix the subset $A\subset S$ ($|A|=a$) on which $d$ is selected from each edge:
+\fiteq{
+ \sum_{\pi:A\overset\sim\to S\setminus A}\epsilon(\pi)\prod_{i\in A}d_i=0
+}
+(Exchange the partners of the first two vertices in $A$; the sign reverses and the monomial is unchanged.) Only $|S|=0,2$ contribute.
+\par Formal version: put $A(S)=\operatorname{Pf}K_S$. The identity $D_fD_g=-D_gD_f$ follows from the sign change when reversing two deletion operations. Let $H=D_dD_1A$; then $D_1H=D_dH=0$.
+Let $T=\{a\}\cup S$ ($a=\min T$) and $e(j)=K_{aj}$. The induction step of the updated Pfaffian is
+\fiteq{
+ (D_e+d_aD_1-D_d)(A+H)(S)
+ =A(T)+(D_eH+d_aD_1A-D_dA)(S).
+}
+On the other hand $D_1A(\{a\}\cup U)=A(U)+(D_eD_1A)(U)$ follows by expanding row $a$, and
+$H(T)=(d_aD_1A-D_dA+D_eH)(S)$. 
+Therefore the updated value is $A+H$ (the initial values on empty and two-element sets agree). The expression $H$ is linear in $d$.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{KNODE -- Interpolation node reduction}\hypertarget{thm-KNODE}{}
+\textbf{Statement.} Put $a=z_1$, $u=1-a$, $v_0=au$, $P=1/u$, $t=a/u^2$. At this node both the cleared initial factor and the proposed determinant formula in KDET specialize to the corresponding unmarked width-$k-1$ expression times $\prod_{i>1}(1+tv_0v_i)$. The same holds at any index.
+
+
+{\small\textit{Uses: }\T{KLIN}, \T{BP}, \T{BD}}\par
+
+\textbf{Proof.} Put $P=1/u$, $u=1-a$ and $v_0=au$. On the Pfaffian side,
+$N_P=(\prod C/\Delta(z))\prod_i(1-Pu_i)\operatorname{Pf}B$. 
+$1-Pu_1=0$, and by KLIN only the linear term in $d_1$ survives:
+\fiteq{
+ (1-Pu_1)d_1=P u_1\prod_{j>1}D(a,z_j)/S(a,z_j)
+ =\prod_{j>1}D(a,z_j)/S(a,z_j).
+}
+For odd width take the $(1,*)$ term; for even width expand along row one, leaving the odd Pfaffian with auxiliary all-ones column. The sign $(-1)^j$ of edge $(1,j)$ in even width equals the sign $(-1)^{(j-1)+1}$ of the auxiliary-column expansion after removing label one.
+The factors $1-Pu_j=(z_j-a)/u$ cancel the differences of $\Delta(z)$, and each $j>1$ contributes
+\fiteq{
+ \frac{C(a,z_j)D(a,z_j)}{uS(a,z_j)}
+ =\frac{u+a^2v_j}{u}=1+t v_0v_j
+}
+The remaining expression is the unmarked width $k-1$ formula.
+\par On the determinant side let $h(v)=1/v-tv,J_0=J(v_0)$. Extract $v_i$ from each row to obtain columns $hJ^j\mid J^j$. Transform the first block to $(h-h(v_0))J^j$ and columns $j\ge1$ of the second block to $(J-J_0)J^{j-1}$. The first row has only a one in column $r+1$; the cofactor sign is $(-1)^r$.
+\fiteq{
+ \frac{h(v)-h(v_0)}{J(v)-J_0}=\frac{av}{a+u^2v},\qquad
+ J(v)-J_0=\frac{(v_0-v)(a+u^2v)(u+a^2v)}{v^2v_0^2}.
+}
+Extract $(J_i-J_0)/(a+u^2v_i)$ from the remaining rows; the columns are $av_iJ_i^j\mid(a+u^2v_i)J_i^j$.
+Since $s-1\le r$, subtract suitable multiples of the first block from the second to obtain $aJ_i^j$, then exchange the blocks (sign $(-1)^{r(s-1)}$).
+\fiteq{
+ H_k(t)=(-1)^{rs}\prod_i v_i\ a^{k-1}\prod_{i>1}\frac{J_i-J_0}{a+u^2v_i}\ H_{k-1}(0).
+}
+Substitute $\Delta(v)=\Delta(v_{>1})\prod_{i>1}(v_i-v_0)$ and $\sigma_k/\sigma_{k-1}=(-1)^{rs+k-1}$: the factor for each point becomes $(u+a^2v_i)/u$. By symmetry on both sides the same holds at every node.\hfill$\square$
+
+
+\needspace{5\baselineskip}\subsection*{KODD -- Odd-width specialization}\hypertarget{thm-KODD}{}
+\textbf{Statement.} For $k=2r+1$, the two identities KDET and K4 in width $k+1$ imply their width-$k$ counterparts by adding and specializing one auxiliary point.
+
+
+{\small\textit{Uses: }\T{BD}, \T{BP}}\par
+
+\textbf{Proof.} Append $z_*=1+T$ and $v_*=-T-T^2$. At $T=0$,
+$C(z_i,1)=1-z_i,\ D(z_i,1)=S(z_i,1)=1,\ K_{i*}=1,\ d_*=0$. 
+In the even updated matrix the auxiliary column is $1+d_i$. Subtract the auxiliary row and column from each other row and column simultaneously (determinant one):
+\fiteq{
+ B_{ij}=K_{ij}+d_i-d_j\longmapsto K_{ij}+d_i-d_j-(1+d_i)+(1+d_j)=K_{ij}.
+}
+This preserves the Pfaffian. By $C(z_i,1)/(1-z_i)=1$ and $(1-Pz_*)^{-1}\to(1-P)^{-1}$,
+Since $F_{P,k+1}\to F_{P,k}/(1-P)$ and $b_P(v_*)\to1-P$,
+\fiteq{
+ N_{P,k+1}\to N_{P,k},\qquad F_{0,k+1}\to F_{0,k}.
+}
+On the determinant side insert $\prod_i v_i^{k-1}$ into each row. Use $v^{2r}J(v)^j=v^{2r-2j}(1-v)^{3j}$ to remove negative powers. At $v_*=0$ the starred row has a one only at entry $j=r$ of the first block. All other entries vanish. With cofactor sign $(-1)^{r+1}$ the remaining determinant is $\prod_{i\le k}v_i^{2r}H_k(t)$.
+By $\Delta(v,0)=-\Delta(v)\prod_i v_i$ and $\sigma_{k+1}/\sigma_k=(-1)^r$,
+\fiteq{
+ \lim_{T\to0}\sigma_{k+1}\frac{\prod_i v_i^{k-1}}{\Delta(v,v_*)}H_{k+1}(t)=\sigma_k\frac{\prod_i v_i^{k-2}}{\Delta(v)}H_k(t).
+}
+In the second identity $V(v_i,0)=v_i,L(v_i,0)=1$. The additional product $\prod_i v_i$ cancels the unsigned factor of $\Delta(v,0)$, and the minus sign cancels $(-1)^{\binom{k+1}2-\binom k2}=(-1)^k=-1$. Thus the odd-width product identity also holds.
+All specializations use $P$ as an indeterminate and are made only after rewriting in a form with nonzero denominator at $T=0$.\hfill$\square$
+
+
+\section{G37 -- Two-list alternation}
+
+
+
+Let $k\in\mathbb N$, $k\ge1$ and independent $a_1,b_1,\ldots,a_k,b_k$. Work in $\mathscr P\coloneqq\mathbb Z[a_1,b_1,\ldots,a_k,b_k]$. Index $i,l$ ranges over $1,\ldots,k$; $j$ is nonnegative.
+
+For independent $A,B$ and $j\in\mathbb N$ define complete homogeneous polynomial $h_j(A,B)\in\mathbb Z[A,B]$ by
+\eqdef{G37.1}{h_j(A,B)\coloneqq\sum_{d=0}^j A^{j-d}B^d}
+For example $h_0(A,B)=1$ and $h_1(A,B)=A+B$. Such polynomials sum all monomials of equal total degree once.
+
+Let $\mathfrak S_k$ be permutations of $\{1,\ldots,k\}$; $\operatorname{sgn}(\pi)$ the sign of $\pi$ (G38). For $f\in\mathscr P$ define simultaneous antisymmetrization by
+\eqdef{G37.2}{\operatorname{ASym}f\coloneqq\sum_{\pi\in\mathfrak S_k}\operatorname{sgn}(\pi)\,f(a_{\pi(1)},b_{\pi(1)},\ldots,a_{\pi(k)},b_{\pi(k)})}
+Take $X$ independent of $a_i,b_i$; $[X^j]p(X)$ is the $X^j$ coefficient of polynomial $p\in\mathscr P[X]$. See G39.
+
+\needspace{5\baselineskip}\subsection*{KALT -- Determinant antisymmetrization in two lists}\hypertarget{thm-KALT}{}
+\textbf{Statement.} $\det[h_{j-1}(a_i,b_i)]_{i,j=1}^k=\operatorname{ASym}\prod_{i<j}(a_j-b_i)$.
+
+
+{\small\textit{Uses: }\T{BD}}\par
+
+\textbf{Proof.} For $k=1$ both expressions are one. Group the right-hand side by the first label $i$: the sign is $(-1)^{i-1}$ and the factors containing that first label are $\prod_{l\ne i}(a_l-b_i)$. Let $N(X)=\prod_l(X-a_l)$ and $c_j=[X^{j+1}]N(X)$ for $0\le j<k$. Since $c_{k-1}=1$, replacing the final determinant column by $\sum_j c_j$ times column $j+1$ preserves its value. Its entry in row $i$ is
+\fiteq{
+\sum_j c_jh_j(a_i,b_i)=\frac{N(a_i)-N(b_i)}{a_i-b_i}
+=\prod_{l\ne i}(b_i-a_l).
+}
+Expand this final column. Cofactor sign $(-1)^{i+k}$ and the sign from the reversed differences $(-1)^{k-1}$ multiply to $(-1)^{i-1}$. The remaining determinant is the same expression on the other labels, so induction proves the polynomial identity. Specializations $a_i=b_i$ are allowed since the identity is polynomial.\hfill$\square$
+
+
+\section{G38 -- Determinants and Pfaffians}
+
+
+
+Let $r,N,q\in\mathbb N$, and $K$ be a field containing the rationals. Define $\operatorname{Mat}_{r\times N}(K)$ as $r$-by-$N$ matrices over $K$, abbreviated $\operatorname{Mat}_{r}(K)$ if square. For $A\in\operatorname{Mat}_{r\times N}(K)$ define transpose $A^{\mathsf T}\in\operatorname{Mat}_{N\times r}(K)$ by exchanging rows and columns. In $A_{:,J}$ retain columns $J\subseteq\{1,\ldots,N\}$ increasingly, or in $A_{J,:}$ retain rows $J\subseteq\{1,\ldots,r\}$.
+
+Let $\mathfrak S_r$ be the permutations of $\{1,\ldots,r\}$. Define sign of $\pi\in\mathfrak S_r$ and determinant of $A=(a_{ij})\in\operatorname{Mat}_r(K)$ by
+\eqdef{G38.1}{\operatorname{sgn}(\pi)\coloneqq(-1)^{\#\{(i,j):1\le i<j\le r,\ \pi(i)>\pi(j)\}},\qquad \det A\coloneqq\sum_{\pi\in\mathfrak S_r}\operatorname{sgn}(\pi)\prod_{i=1}^{r}a_{i,\pi(i)}}
+A minor is a square submatrix determinant; a cofactor includes its sign. The empty determinant is one. For independent $x_1,\ldots,x_r$ define
+\eqdef{G38.2}{\Delta(x)\coloneqq\prod_{1\le i<j\le r}(x_j-x_i),\qquad V(x)\coloneqq(x_i^{j-1})_{1\le i,j\le r}}
+The matrix $V(x)$ is over $K[x_1,\ldots,x_r]$.
+
+A skew matrix satisfies $a_{ii}=0,a_{ji}=-a_{ij}$. A perfect matching of $2q$ labels groups them into pairs, each pair ordered increasingly and pairs by first label. Let $\epsilon(M)$ be the sign of the resulting list. For skew $A\in\operatorname{Mat}_{2q}(K)$ define
+\eqdef{G38.3}{\operatorname{Pf}A\coloneqq\sum_{M}\epsilon(M)\prod_{(i,j)\in M,\,i<j}a_{ij}}
+Sum over all perfect matchings; empty value is one and four-row value is $a_{12}a_{34}-a_{13}a_{24}+a_{14}a_{23}$.
+
+For skew $A$ of odd size $r$ and column $c=(c_1,\ldots,c_r)\in K^r$ append index $*$:
+\eqdef{G38.4}{\operatorname{Pf}[A;c]\coloneqq\operatorname{Pf}\begin{pmatrix}A&c\\-c^{\mathsf T}&0\end{pmatrix}}
+For even size define $\operatorname{Pf}[A;c]\coloneqq\operatorname{Pf}A$.
+
+
+\needspace{4\baselineskip}\subsection*{BD -- Determinant identities}\hypertarget{thm-BD}{}
+The determinant is multilinear and alternating in rows or columns. Cofactor signs are $(-1)^{i+j}$. The Vandermonde determinant is $\Delta(x)$. These follow from the signed permutation formula; for Vandermonde, alternation forces every difference, and degree and leading monomial determine the remaining scalar.
+
+\needspace{4\baselineskip}\subsection*{BCB -- Cauchy--Binet}\hypertarget{thm-BCB}{}
+For an $r\times N$ matrix $A$ and $N\times r$ matrix $B$, $\det(AB)=\sum_{|J|=r}\det A_{:,J}\det B_{J,:}$. Expand multilinearly in columns; repeated indices vanish and the remaining orderings give the minors.
+
+\needspace{4\baselineskip}\subsection*{BP -- Pfaffian expansion and minor summation}\hypertarget{thm-BP}{}
+Expand by the partner of the last label $2q$ using sign $(-1)^{j+1}$. For $A$ of size $2q\times N$ and skew $S$ of size $N$, $\operatorname{Pf}(ASA^{\mathsf T})=\sum_{|J|=2q}\det A_{:,J}\operatorname{Pf}S_{J,J}$. Expand the matching formula multilinearly in the row vectors, cancel repeated columns by alternation, then group by the retained subset. In particular a simultaneous congruence by a square matrix scales a Pfaffian by its determinant.
+
+\needspace{4\baselineskip}\subsection*{BSCH -- Schur Pfaffian}\hypertarget{thm-BSCH}{}
+Let $s(x,y)=(y-x)/(1-xy)$. Then $\operatorname{Pf}[s(x_i,x_j);1]=\prod_{i<j}s(x_i,x_j)$, with a border only for odd size. For even size induct by moving $t=x_k$. Multiply both sides by $\prod_{i<k}(1-x_it)$. The two polynomials have degree at most $k-1$; evaluating at $t=1/x_j$ leaves only the edge $(j,k)$ on the Pfaffian side. On the product side $s(x_i,1/x_j)=1/s(x_i,x_j)$ and the sign is $(-1)^{k-1-j}=(-1)^{j+1}$. Induction gives agreement there and at $t=x_{k-1}$, where both vanish. Interpolation proves equality. Odd size follows by appending $1$.
+
+\needspace{4\baselineskip}\subsection*{BLW -- Free-endpoint Vandermonde sum}\hypertarget{thm-BLW}{}
+\fiteq{\sum_{0\le d_1<\cdots<d_k}\det[x_i^{d_j}]=\frac{\Delta(x)}{\prod_i(1-x_i)\prod_{i<j}(1-x_ix_j)}.} For even $k$, first bound the exponents by $N$ and use BP with $A_{id}=x_i^d$ and $S_{ab}=1$ for $a<b$, $S_{ba}=-1$. All even principal Pfaffians of $S$ equal one by expansion. Let $N$ tend to infinity coefficientwise (each fixed coefficient stabilizes). The $(u,v)$ entry is $\sum_{a<b}(u^av^b-v^au^b)=s(u,v)/((1-u)(1-v))$. Extract one factor $(1-x_i)^{-1}$ per vertex and apply BSCH. For odd size add an extra final column and row with entry one at the added position and zero elsewhere; nonzero minors include that position. The bordered entry after summation is $(1-x_i)^{-1}$, then apply the odd BSCH identity.
+
+\section{G39 -- Formal series and interpolation}
+
+
+
+Take field $K$ containing the rationals. Ring $K[x_1,\ldots,x_r]$ consists of finite linear combinations of monomials of nonnegative integer powers in $r\in\mathbb N$ independent variables. With $p,q\in K[x_1,\ldots,x_r]$ and $q\ne0$ quotient $p/q$ belongs to rational-function field $K(x_1,\ldots,x_r)$. For $p',q'\in K[x_1,\ldots,x_r]$ and $q'\ne0$, equality $p/q=p'/q'$ means $pq'=p'q$.
+
+Take $u$ independent over $K$. Formal series $K[[u]]$ are sequences $(a_0,a_1,\ldots)$ of $a_i\in K$ ($i\in\mathbb N$) written $\sum_{j\ge0}a_ju^j$. Laurent field $K((u))$ allows finitely many negative powers. For $i_0,j\in\mathbb Z$ and $a_i\in K$ ($i\ge i_0$) define coefficient by
+\eqdef{G39.1}{[u^j]\!\left(\sum_{i\ge i_0}a_i u^i\right)\coloneqq a_j\quad(a_j\coloneqq0\text{ if }j<i_0)}
+Treat coefficients formally without numerical evaluation. In several variables take $z_1,\ldots,z_r$ independent over $K$ and family $(c_\alpha)_{\alpha\in\mathbb N^r}$ over $K$. For $\alpha=(\alpha_1,\ldots,\alpha_r)\in\mathbb N^r$ set
+\eqdef{G39.2}{|\alpha|\coloneqq\sum_i\alpha_i,\qquad z^\alpha\coloneqq\prod_i z_i^{\alpha_i}}
+and define $\sum_{\alpha\in\mathbb N^r}c_\alpha z^\alpha$ as a coefficient family. Specify the outer-to-inner order of Laurent expansion.
+
+A unit is a ring element with inverse. In $K[[u]]$ a nonzero constant term ensures invertibility (BS). See G40.
+
+For convergence BA take $c_\alpha\in\mathbb R$, real radius $r>0$ and $|z_i|\le r$. Absolute convergence means bounded finite sums of absolute values. See G41 for limits.
+
+
+\needspace{4\baselineskip}\subsection*{BS -- Division of series}\hypertarget{thm-BS}{}
+If $q(0)$ is a unit, the coefficients of $p/q$ are determined successively by convolution. Specialization commutes with extraction as long as the constant denominator remains a unit; a Laurent monomial simply shifts degrees. In particular $[z^j](1-z)^{-r}=\binom{j+r-1}{j}$ for $r\ge1$, by geometric multiplication.
+
+\needspace{4\baselineskip}\subsection*{BT -- Interpolation and specialization}\hypertarget{thm-BT}{}
+A polynomial of degree at most $d$ is determined by $d+1$ distinct nodes; explicitly $p(X)=\sum_i y_i\prod_{j\ne i}(X-x_j)/(x_i-x_j)$. The factor theorem proves uniqueness. Clearing denominators permits specialization when the remaining denominators are nonzero.
+
+\needspace{4\baselineskip}\subsection*{BA -- Absolute convergence}\hypertarget{thm-BA}{}
+Absolute convergence permits reordering, and power series agreeing on an open box around positive points near the origin have equal coefficients, by uniqueness in each variable. The series $\sum_{j\ge0}(j+1)^dq^j$ converges for $0<q<1$ by the ratio test.
+
+\section{G40 -- Rational residues}
+
+
+
+Let $K$ contain the rationals; $x$ independent over $K$; $f\in K(x)$, $c\in K$. With new $u$ expand $f(c+u)\in K((u))$ by formal division. Define residues by
+\eqdef{G40.1}{\operatorname{res}_{x=c}f\coloneqq[u^{-1}]f(c+u),\qquad \operatorname{res}_{x=\infty}f\coloneqq[u^{-1}]\{-u^{-2}f(1/u)\}}
+The residues belong to $K$.
+
+The expression $f$ is regular at $c$ if represented as $f=p/q$ with $p,q\in K[x]$, $q(c)\ne0$. A pole is a point where $f(c+u)$ has negative powers. Define the local ring by
+\eqdef{G40.2}{K[x]_{(x-c)}\coloneqq\{p(x)/q(x):p,q\in K[x],\ q(c)\ne0\}}
+Take $y$ independent over $K$. Localization $K[y,1/y,1/(1-y)]$ is generated by polynomials and $1/y,1/(1-y)$; possible finite poles are $0,1$.
+
+With local variable $u$ and rational expression $g\in K(u)$ define $g=O(u^j)$ ($j\in\mathbb Z$) to mean $u^{-j}g\in K[u]_{(u)}$, i.e. representation $g=u^j p(u)/q(u)$ with $p,q\in K[u]$ and $q(0)\ne0$. Joint-origin regularity requires a denominator nonzero at the joint origin.
+
+See G42 for derivatives. A rational primitive $H\in K(x)$ of $f$ satisfies $dH/dx=f$. Differential $f(x)\,dx$ under substitution $x=T(y)$ becomes $f(T(y))T'(y)\,dy$, with $T\in K(y)$.
+
+For $r\in\mathbb N$ and $x_1,\ldots,x_r$ independent over $\mathbb Q$, $f\in\mathbb Q(x_1,\ldots,x_r)$ and $c=(c_1,\ldots,c_r)\in\mathbb Q^r$, define iterated residue by
+\eqdef{G40.3}{\operatorname{Res}_{c}f\coloneqq\operatorname{res}_{x_r=c_r}\cdots\operatorname{res}_{x_1=c_1}f}
+Process rightmost first with remaining variables as coefficients. A rational expression $W$ is exact if $W=\sum_i\partial_{x_i}U_i$ with $U_i$ in its rational-function field.
+
+
+\needspace{4\baselineskip}\subsection*{SIGNR -- Reflection sign}\hypertarget{thm-SIGNR}{}
+$\operatorname{res}_{x=0} f(1-x)=-\operatorname{res}_{x=1}f(x)$ by the Laurent coefficient of $x^{-1}$. Iteration gives a minus sign per reflected coordinate.
+
+\needspace{4\baselineskip}\subsection*{BR -- Rational residues and primitives}\hypertarget{thm-BR}{}
+For a split denominator, partial fractions show that the sum of all finite residues plus the infinity residue is zero, and a rational primitive exists exactly when all finite residues vanish. Change of variable by a fractional linear map preserves differential residues: reduce by partial fractions to $(x-a)^j dx$, which is exact for $j\ne-1$, and use a local parameter for the logarithmic differential.
+
+\needspace{4\baselineskip}\subsection*{BEX -- Exact iterated residues}\hypertarget{thm-BEX}{}
+In fixed-center Laurent expansions a partial derivative in an untouched coordinate commutes with coefficient extraction (differentiate the quotient series). The residue in the differentiated coordinate is zero since the coefficient of degree $-1$ in a derivative is zero. This proves the assertion for any fixed order and by linearity for sums.
+
+\section{G41 -- Polynomial and limit facts}
+
+
+
+Use $\mathbb N,\mathbb Z,\mathbb Q,\mathbb R$ for naturals, integers, rationals and reals; zero is natural. Cardinality of finite $J$ is $|J|$. Sum $\sum$ and product $\prod$ have empty values zero and one.
+
+Let $K$ be a field and $X$ independent. A polynomial is a finite sum
+\eqdef{G41.1}{p(X)\coloneqq\sum_{i=0}^{d}a_iX^i\quad(d\in\mathbb N,\ a_i\in K)}
+Degree means largest exponent with nonzero coefficient. Root $a\in K$ satisfies $p(a)=0$. Divisibility of $p$ by $q\in K[X]$ means existence of $r\in K[X]$ with $p=qr$.
+
+Coefficient extraction is $[X^i]p\coloneqq a_i$. E.g. $(3+2X)^2=9+12X+4X^2$, so $[X](3+2X)^2=12$. Formal series are sequences $a=(a_0,a_1,\ldots)\in K^{\mathbb N}$ written $\sum_{i\ge0}a_iX^i$. SER0 constructs their product and quotient.
+
+For real sequence $(a_n)_{n\in\mathbb N}\in\mathbb R^{\mathbb N}$ and real $a\in\mathbb R$, $a_n\to a$ means: for every positive $\epsilon>0$ there is $N\in\mathbb N$ such that for every $n\ge N$, $|a_n-a|<\epsilon$. A supremum of $S\subseteq\mathbb R$ is its least upper bound. LIMIT uses nested shrinking closed intervals.
+
+
+\needspace{4\baselineskip}\subsection*{ROOTS -- Factor theorem and root bound}\hypertarget{thm-ROOTS}{}
+Division by the monic polynomial $X-a$ has remainder $p(a)$. Induct on the degree to get the root bound for a nonzero polynomial.
+
+\needspace{4\baselineskip}\subsection*{SER0 -- Formal series and geometric sums}\hypertarget{thm-SER0}{}
+The $u^n$ product coefficient is $\sum_{i=0}^n a_i b_{n-i}$. The geometric series is inverse to $1-u$. A nonzero rational denominator is a power of $u$ times a unit, giving a unique Laurent expansion.
+
+\needspace{4\baselineskip}\subsection*{LIMIT -- Tail bounds}\hypertarget{thm-LIMIT}{}
+Bounded nonnegative partial sums have a supremum; absolute tails are bounded by the corresponding difference from it. In particular $\sum_{j\ge N}q^j=q^N/(1-q)$ for $0\le q<1$.
+
+\section{G42 -- Induction and derivatives}
+
+
+
+For sets $A,B$ a map $f:A\to B$ assigns each $a\in A$ an element $f(a)\in B$. Bijective means each $b\in B$ has exactly one preimage; involutive means $f:A\to A$ with $f(f(a))=a$ for all $a$. A permutation is a self-bijection of a finite set. Define factorial of $r\in\mathbb N$ by
+\eqdef{G42.1}{r!\coloneqq\prod_{i=1}^{r}i\quad\text{(so }0!=1\text{ )}}
+as above.
+
+Let $K$ be a field containing the rationals, $x,u$ independent. For $f\in K(x)$ expand $f(x+u)$ over $K(x)$ in $u$ and define
+\eqdef{G42.2}{f'(x)\coloneqq[u]f(x+u)}
+The denominator at $u=0$ is nonzero in $K(x)$, so division through degree one gives the coefficient. Let $r\in\mathbb N$ and $x_1,\ldots,x_r$ be independent over $K$ and define partial derivative of $f\in K(x_1,\ldots,x_r)$ by
+\eqdef{G42.3}{\partial_{x_i}f\coloneqq[u]f(x_1,\ldots,x_i+u,\ldots,x_r)}
+Hold variables other than index $i\in\{1,\ldots,r\}$ fixed.
+
+
+\needspace{4\baselineskip}\subsection*{IND -- Induction and sign cancellation}\hypertarget{thm-IND}{}
+Induction follows from well-ordering of the natural numbers. A sign-reversing involution cancels the two terms in each nonfixed orbit.
+
+\needspace{4\baselineskip}\subsection*{DIF -- Formal derivatives}\hypertarget{thm-DIF}{}
+From first-order coefficients follow linearity, $(fg)^{\prime}=f^{\prime}g+fg^{\prime}$, $(1/g)^{\prime}=-g^{\prime}/g^2$, and the chain rule.
+
+\section{G43 -- Nonintersecting paths}
+
+
+Take number of paths $k\in\mathbb N$, allowing $k=0$. Let $R$ be a commutative ring with $0,1$ and ordinary ring laws. Weights use $R=\mathbb Z[P,Q]$ with independent $P,Q$. See G39 and (G38.1); determinants also make sense over commutative ring $R$.
+
+Vertices are integer pairs $(x,y)\in\mathbb Z^2$ with time $x+y$. An edge goes from $(x,y)$ to $(x+1,y)$ or $(x,y+1)$. Graph has finite vertex set $\mathcal V\subset\mathbb Z^2$ and directed edges $\mathcal E\subset\mathcal V\times\mathcal V$, rightward or upward. Let $\omega:\mathcal E\to R$ assign weights. Adding nonpermitted edges of weight $0$ changes no sums.
+
+Let $\tau_0,\tau_1\in\mathbb Z$, $\tau_0\le\tau_1$ and integer lists $\alpha_1<\cdots<\alpha_k$ and $\beta_1<\cdots<\beta_k$. Define endpoints by
+\eqdef{G43.1}{A_i\coloneqq(\alpha_i,\tau_0-\alpha_i),\qquad B_j\coloneqq(\beta_j,\tau_1-\beta_j)\qquad(1\le i,j\le k)}
+Assume endpoints lie in $\mathcal V$. A path lists $v_0,\ldots,v_L\in\mathcal V$ with $L\in\mathbb N$ and $(v_{s-1},v_s)\in\mathcal E$ for $1\le s\le L$. A path from $A_i$ to $B_j$ satisfies $v_0=A_i,v_L=B_j$. Each step increases time by one, so $L=\tau_1-\tau_0$. Only finitely many paths contribute; a finite rectangle suffices for fixed endpoints.
+
+Let $\mathcal P_{ij}$ be paths from $A_i$ to $B_j$. The notation $\operatorname{Mat}_k(R)$ denotes matrices over $R$ with $k$ rows and $k$ columns. Define path weight for $p=(v_0,\ldots,v_L)\in\mathcal P_{ij}$ and matrix $W\in\operatorname{Mat}_k(R)$ by
+\eqdef{G43.2}{\operatorname{wt}(p)\coloneqq\prod_{s=1}^{L}\omega(v_{s-1},v_s),\qquad W_{ij}\coloneqq\sum_{p\in\mathcal P_{ij}}\operatorname{wt}(p)}
+The empty path weight is $1$; with no path $W_{ij}$ is $0$. Family $\mathbf p=(p_1,\ldots,p_k)$ has weight
+\eqdef{G43.3}{\operatorname{wt}(\mathbf p)\coloneqq\prod_{i=1}^{k}\operatorname{wt}(p_i)}
+Vertex-disjoint means no shared vertices. Order-preserving means $p_i$ goes from $A_i$ to $B_i$.
+
+Determinant expansion assigns sign $\operatorname{sgn}(\pi)$ to families from $A_i$ to $B_{\pi(i)}$ for $\pi\in\mathfrak S_k$. Identity sign is $1$. For $k=0$ empty family counts once, weight and determinant $1$.
+
+\head{Repeated formulas}\eqdef{G38.1}{\operatorname{sgn}(\pi)\coloneqq(-1)^{\#\{(i,j):1\le i<j\le r,\ \pi(i)>\pi(j)\}},\qquad \det A\coloneqq\sum_{\pi\in\mathfrak S_r}\operatorname{sgn}(\pi)\prod_{i=1}^{r}a_{i,\pi(i)}}
+
+\needspace{4\baselineskip}\subsection*{ELGV -- Weighted nonintersecting paths (LGV)}\hypertarget{thm-ELGV}{}
+For ordered start and end vertices at common initial and final times in a right/up directed grid, the determinant of single-path weight sums is the weight of all order-preserving vertex-disjoint families. Expand by permutations; for an intersecting family choose the earliest common vertex and the lexicographically first pair there, and exchange their tails. This preserves products and reverses the permutation sign, giving an involution. Disjoint paths preserve the ordering at each time and thus have identity permutation.
+
+\section*{References and verification}\addcontentsline{toc}{section}{References and verification}
+
+For the formulation, consult Christian Krattenthaler, \emph{Plane partitions in the work of Richard Stanley and his school}, arXiv:1503.05934. For refined enumeration formulas, consult Ilse Fischer, \emph{Constant term formulas for refined enumerations of Gog and Magog trapezoids}, arXiv:1804.07054 (2018). For a separate proof of the refined conjecture, consult Tri Lai, \emph{A proof of Krattenthaler's Gog--Magog conjecture}, arXiv:2612.20879 (December 2026). The determinant and Pfaffian toolkit is identified by name in the text, including the Ishikawa--Okada--Tagawa--Zeng identity, Schur's Pfaffian product and the Lindstr\"om--Gessel--Viennot lemma.
+\par The formal source is the unchanged Lean 4.19.0 project next to this document. Its public declarations are \texttt{GogMagog.krattenthaler} and \texttt{GogMagog.gog\_magog\_card}. Run \texttt{lake build} followed by \texttt{lake env lean Audit.lean}. See the verification record and the repository README for dependency pins and the archived audit. The natural-language arguments sometimes use different intermediate derivations from Lean; correspondence by original theorem ID is provided in the Japanese detailed proof and the repository's proof index.
+\end{document}

@@ -1,0 +1,5 @@
+# Preserve the byte representation of the previously audited sources.
+*.lean -text
+lean-toolchain -text
+lakefile.toml -text
+lake-manifest.json -text
