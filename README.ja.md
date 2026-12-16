@@ -10,30 +10,30 @@ Krattenthaler の一般化 Gog–Magog 予想（二つの境界統計を含む�
 
 $m\ge0$、$1\le k\le n$ とする。Gog 台形は正整数 $a_{ij}$ を $1\le i\le n$、$1\le j\le\min(k,n+1-i)$ の範囲に持ち、
 
-$$
-a_{ij}<a_{i,j+1},\qquad a_{ij}\le a_{i+1,j}\le a_{i,j+1},\qquad a_{ik}\le m+i+k-1
-$$
+```math
+a_{ij}\lt a_{i,j+1},\qquad a_{ij}\le a_{i+1,j}\le a_{i,j+1},\qquad a_{ik}\le m+i+k-1
+```
 
 を満たすものとする。中間の二つの比較は、それぞれのセルが存在する場合に個別に課す。Magog 台形は正整数 $b_{ij}$ を $1\le i\le k$、$1\le j\le n+1-i$ の範囲に持ち、
 
-$$
+```math
 b_{ij}\le b_{i,j+1},\qquad b_{i+1,j}\le b_{ij},\qquad b_{1j}\le m+j
-$$
+```
 
 を満たすものとする。$h=n-k$ とおき、統計を
 
-$$
+```math
 \begin{aligned}
-s_G(a)&=\#\{i:a_{i1}=1\}, & t_G(a)&=\#\{1\le i\le h+1:a_{ik}=m+i+k-1\},\\
-s_M(b)&=\#\{j:b_{1j}=m+j\}, & t_M(b)&=\#\{1\le j\le h+1:b_{kj}=1\}
+s_G(a)&=\lvert\{i:a_{i1}=1\}\rvert, & t_G(a)&=\lvert\{1\le i\le h+1:a_{ik}=m+i+k-1\}\rvert,\\
+s_M(b)&=\lvert\{j:b_{1j}=m+j\}\rvert, & t_M(b)&=\lvert\{1\le j\le h+1:b_{kj}=1\}\rvert
 \end{aligned}
-$$
+```
 
 と定義する。このとき
 
-$$
+```math
 \boxed{\sum_a P^{s_G(a)}Q^{t_G(a)}=\sum_b P^{s_M(b)}Q^{t_M(b)}.}
-$$
+```
 
 すなわち、二つの統計の値を同時に指定した部分集合の要素数が一致する。
 

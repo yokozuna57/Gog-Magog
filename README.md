@@ -10,30 +10,30 @@ The proof here is our own project development. Tri Lai's [A proof of Krattenthal
 
 Let $m\ge 0$ and $1\le k\le n$. A Gog trapezoid has positive integer entries $a_{ij}$, with $1\le i\le n$ and $1\le j\le\min(k,n+1-i)$, satisfying
 
-$$
-a_{ij}<a_{i,j+1},\qquad a_{ij}\le a_{i+1,j}\le a_{i,j+1},\qquad a_{ik}\le m+i+k-1 .
-$$
+```math
+a_{ij}\lt a_{i,j+1},\qquad a_{ij}\le a_{i+1,j}\le a_{i,j+1},\qquad a_{ik}\le m+i+k-1 .
+```
 
 Here the two interlacing comparisons are imposed separately whenever their respective cells exist. A Magog trapezoid has positive integer entries $b_{ij}$, with $1\le i\le k$ and $1\le j\le n+1-i$, satisfying
 
-$$
+```math
 b_{ij}\le b_{i,j+1},\qquad b_{i+1,j}\le b_{ij},\qquad b_{1j}\le m+j .
-$$
+```
 
 Put $h=n-k$. Define four statistics
 
-$$
+```math
 \begin{aligned}
-s_G(a)&=\#\{i:a_{i1}=1\}, & t_G(a)&=\#\{1\le i\le h+1:a_{ik}=m+i+k-1\},\\
-s_M(b)&=\#\{j:b_{1j}=m+j\}, & t_M(b)&=\#\{1\le j\le h+1:b_{kj}=1\}.
+s_G(a)&=\lvert\{i:a_{i1}=1\}\rvert, & t_G(a)&=\lvert\{1\le i\le h+1:a_{ik}=m+i+k-1\}\rvert,\\
+s_M(b)&=\lvert\{j:b_{1j}=m+j\}\rvert, & t_M(b)&=\lvert\{1\le j\le h+1:b_{kj}=1\}\rvert.
 \end{aligned}
-$$
+```
 
 The theorem is the polynomial identity
 
-$$
+```math
 \boxed{\sum_a P^{s_G(a)}Q^{t_G(a)}=\sum_b P^{s_M(b)}Q^{t_M(b)}.}
-$$
+```
 
 Equivalently, every joint fiber of the two statistics has the same cardinality on the two sides.
 
